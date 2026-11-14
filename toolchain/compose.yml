@@ -4,8 +4,7 @@ services:
       context: .
       args:
         - TARGET=i386-elf
-        - PROC
-    user: "${UID:-0}:${GID:-0}" # https://docs.docker.com/engine/security/rootless/uid-gid-mapping/
+        - NPROC=12
+    user: "${UID:-0}:${GID:-0}"
     volumes:
       - ..:/kfs
-    entrypoint: ["sleep", "infinity"]

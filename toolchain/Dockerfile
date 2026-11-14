@@ -1,4 +1,16 @@
+# syntax=docker/dockerfile:1
+
+# Builds the project by running its Makefile with the cross-compiler toolchain.
 # Based on: https://wiki.osdev.org/GCC_Cross-Compiler
+#
+# Usage:
+#   ROOTLESS: docker run --rm --user "0:0" --volume "${PWD}":/kfs <image> [target...]
+#   ROOTFUL:  docker run --rm --user "$(id -u):$(id -g)" --volume "${PWD}":/kfs <image> [target...]
+#
+# Documentation:
+#   --volume: must map the folder holding the Makefile to the image's /kfs folder.
+#   --user:   must map to the host user, so build artefacts are owned by it.
+#             Differs between rootless and rootful Docker. (cf. https://docs.docker.com/engine/security/rootless/uid-gid-mapping/)
 
 ########################################################################### #
 #                               CUSTOMIZABLE                              # #
@@ -12,16 +24,16 @@ ARG TARGET
 ARG NPROC
 
 # Binutils
-#   Version(s): https://ftp.eq.uc.pt/software/unix/gnu/binutils/
+#   Version(s): https://ftpmirror.gnu.org/gnu/binutils/
 #   Checksum(s): https://sourceware.org/pub/binutils/releases/
-# ADD --checksum doesn't support SHA512 so we generate our own SHA256. (cf. https://docs.docker.com/reference/dockerfile/#add---checksum).
+# ADD --checksum doesn't support SHA512 so we generate our own SHA256. (cf. https://docs.docker.com/reference/dockerfile/#add---checksum)
 ARG BINUTILS_VERSION=2.47
 ARG BINUTILS_SHA_256=154ab23b60070e8f27013c22977f1129425d67d1e8acd6e13010e617811e4cff
 
-# Binutils
-#   Version(s): https://ftp.eq.uc.pt/software/unix/gnu/gcc/
+# GCC
+#   Version(s): https://ftpmirror.gnu.org/gnu/gcc/
 #   Checksum(s): https://gcc.gnu.org/pub/gcc/releases/
-# ADD --checksum doesn't support SHA512 so we generate our own SHA256. (cf. https://docs.docker.com/reference/dockerfile/#add---checksum).
+# ADD --checksum doesn't support SHA512 so we generate our own SHA256. (cf. https://docs.docker.com/reference/dockerfile/#add---checksum)
 ARG GCC_VERSION=16.2.0
 ARG GCC_SHA_256=e6738e29597f733270731aa90600f37ffdc045079dfc27ec7e8192cc81085c3e
 
@@ -59,7 +71,7 @@ ARG PREFIX="/opt/cross"
 
 RUN : "${TARGET:?TARGET must be set}"
 
-# 3. Install target programs to compile.
+# 3. Fetch sources.
 
 ADD --checksum=sha256:${BINUTILS_SHA_256} --unpack=true \
     https://ftpmirror.gnu.org/gnu/binutils/binutils-${BINUTILS_VERSION}.tar.xz \
@@ -80,7 +92,7 @@ RUN NPROC="${NPROC:-$(( ($(nproc) + 1) / 2 ))}" \
         --disable-werror \
         --enable-default-execstack=no \
     && make -j"${NPROC}" \
-    && make install
+    && make install-strip
 
 WORKDIR ${BUILD_DIR}/build_gcc
 ENV PATH="${PREFIX}/bin:${PATH}"
@@ -97,9 +109,9 @@ RUN NPROC="${NPROC:-$(( ($(nproc) + 1) / 2 ))}" \
     && make -j"${NPROC}" all-gcc \
     && make -j"${NPROC}" all-target-libgcc \
     && make -j"${NPROC}" all-target-libstdc++-v3 \
-    && make install-gcc \
-    && make install-target-libgcc \
-    && make install-target-libstdc++-v3 \
+    && make install-strip-gcc \
+    && make install-strip-target-libgcc \
+    && make install-strip-target-libstdc++-v3 \
     \
     && mkdir -p ${PREFIX}/aliases \
     && for bin in ${PREFIX}/bin/${TARGET}-*; do \
@@ -136,9 +148,11 @@ ENV PATH=${PREFIX}/aliases:${PREFIX}/bin:${PATH}
 
 COPY --from=build ${PREFIX} ${PREFIX}
 
-# 4. Run the tool
+# 4. Configure the runtime environment.
 
 WORKDIR /kfs
 
-# ENTRYPOINT [ "make" ]
-# CMD ["all"]
+# 5. Run make, targets default to "all".
+
+ENTRYPOINT [ "make" ]
+CMD [ "all" ]
