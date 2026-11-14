@@ -1,0 +1,11 @@
+services:
+  kfs-toolchain:
+    build:
+      context: .
+      args:
+        - TARGET=i386-elf
+        - PROC
+    user: "${UID:-0}:${GID:-0}" # https://docs.docker.com/engine/security/rootless/uid-gid-mapping/
+    volumes:
+      - ..:/kfs
+    entrypoint: ["sleep", "infinity"]
