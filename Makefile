@@ -7,10 +7,14 @@ NAME            := kfs-1
 
 # Compilation flags and utils
 CC              := gcc
-CFLAGS          :=
+CFLAGS          := -m32 -std=gnu23 \
+                   -ffreestanding -fno-builtin -nostdlib -nodefaultlibs \
+                   -fno-stack-protector \
+                   -Wall -Wextra -Werror
 
 AS              := nasm
-ASFLAGS         :=
+ASFLAGS         := -f elf32 \
+                   -w+all -w+error
 
 # Linkage
 LD_FLAGS        :=
