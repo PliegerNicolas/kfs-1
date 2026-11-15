@@ -17,7 +17,7 @@ ASFLAGS         := -f elf32 \
                    -w+all -w+error
 
 # Linkage
-LD_FLAGS        :=
+LD_FLAGS        := -T ./linker/kernel.ld
 
 # Artefact
 ARTEFACT_NAME   := $(NAME)
