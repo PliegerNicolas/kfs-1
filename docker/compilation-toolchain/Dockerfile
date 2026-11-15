@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-# Builds the project by running its Makefile with the cross-compiler toolchain.
+# Builds a project by running its Makefile with the cross-compiler toolchain.
 # Based on: https://wiki.osdev.org/GCC_Cross-Compiler
 #
 # Usage:
@@ -8,9 +8,11 @@
 #   ROOTFUL:  docker run --rm --user "$(id -u):$(id -g)" --volume "${PWD}":/kfs <image> [target...]
 #
 # Documentation:
-#   --volume: must map the folder holding the Makefile to the image's /kfs folder.
-#   --user:   must map to the host user, so build artefacts are owned by it.
-#             Differs between rootless and rootful Docker. (cf. https://docs.docker.com/engine/security/rootless/uid-gid-mapping/)
+#   --volume <project>:/kfs
+#       Must map to the folder holding the Makefile to run. Artefacts are written accordingly.
+#   --user <uid>:<gid>
+#       Must map to the host user, so artefacts are owned by it.
+#       Usually 1000:1000 or 0:0. Differs between rootless and rootful Docker. (cf. https://docs.docker.com/engine/security/rootless/uid-gid-mapping/)
 
 ########################################################################### #
 #                               CUSTOMIZABLE                              # #
@@ -19,8 +21,8 @@
 # Image
 ARG DEBIAN_VERSION=12.15-slim
 
-# Toolchain
-ARG TARGET=i386-elf
+# Compilation
+ARG TARGET_TRIPLET=i386-elf
 
 # Binutils
 #   Version(s): https://ftpmirror.gnu.org/gnu/binutils/
@@ -64,7 +66,7 @@ ARG BINUTILS_VERSION BINUTILS_SHA_256
 ARG GCC_VERSION GCC_SHA_256
 
 # Binaries
-ARG TARGET
+ARG TARGET_TRIPLET
 ARG PREFIX="/opt/cross"
 
 # 3. Fetch sources.
@@ -80,7 +82,7 @@ ADD --checksum=sha256:${GCC_SHA_256} --unpack=true \
 
 WORKDIR ${BUILD_DIR}/build_binutils
 RUN ${BUILD_DIR}/binutils-${BINUTILS_VERSION}/configure \
-        --target=${TARGET} \
+        --target=${TARGET_TRIPLET} \
         --prefix=${PREFIX} \
         --with-sysroot \
         --disable-nls \
@@ -91,9 +93,9 @@ RUN ${BUILD_DIR}/binutils-${BINUTILS_VERSION}/configure \
 
 WORKDIR ${BUILD_DIR}/build_gcc
 ENV PATH="${PREFIX}/bin:${PATH}"
-RUN command -v ${TARGET}-as \
+RUN command -v ${TARGET_TRIPLET}-as \
     && ${BUILD_DIR}/gcc-${GCC_VERSION}/configure \
-        --target=${TARGET} \
+        --target=${TARGET_TRIPLET} \
         --prefix=${PREFIX} \
         --disable-nls \
         --enable-languages=c,c++ \
@@ -108,9 +110,9 @@ RUN command -v ${TARGET}-as \
     && make install-strip-target-libstdc++-v3 \
     \
     && mkdir -p ${PREFIX}/aliases \
-    && for bin in ${PREFIX}/bin/${TARGET}-*; do \
+    && for bin in ${PREFIX}/bin/${TARGET_TRIPLET}-*; do \
         bin_name="${bin##*/}"; \
-        bin_name_stripped="${bin_name#${TARGET}-}"; \
+        bin_name_stripped="${bin_name#${TARGET_TRIPLET}-}"; \
         ln -s "${bin}" "${PREFIX}/aliases/${bin_name_stripped}"; \
     done
 

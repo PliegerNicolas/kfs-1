@@ -17,10 +17,10 @@ ASFLAGS         := -f elf32 \
                    -w+all -w+error
 
 # Linkage
-LD_FLAGS        := -T ./linker/kernel.ld
+LD_FLAGS        := -T ./linker/i386-kernel.ld
 
 # Artefact
-ARTEFACT_NAME   := $(NAME)
+ARTEFACT_NAME   := $(NAME).bin
 
 #* *************************************************************************** *#
 #* *                                  FILES                                  * *#
