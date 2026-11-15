@@ -1,0 +1,10 @@
+services:
+  kfs-toolchain:
+    build:
+      context: .
+      args:
+        - TARGET=i386-elf
+        - NPROC=12
+    user: "${UID:-0}:${GID:-0}"
+    volumes:
+      - ..:/kfs
