@@ -20,8 +20,7 @@
 ARG DEBIAN_VERSION=12.15-slim
 
 # Toolchain
-ARG TARGET
-ARG NPROC
+ARG TARGET=i386-elf
 
 # Binutils
 #   Version(s): https://ftpmirror.gnu.org/gnu/binutils/
@@ -63,13 +62,10 @@ RUN --mount=type=cache,target=/var/lib/apt/lists,sharing=locked \
 ARG BUILD_DIR=/src
 ARG BINUTILS_VERSION BINUTILS_SHA_256
 ARG GCC_VERSION GCC_SHA_256
-ARG NPROC
 
 # Binaries
 ARG TARGET
 ARG PREFIX="/opt/cross"
-
-RUN : "${TARGET:?TARGET must be set}"
 
 # 3. Fetch sources.
 
@@ -83,21 +79,19 @@ ADD --checksum=sha256:${GCC_SHA_256} --unpack=true \
 # 4. Compile the target programs.
 
 WORKDIR ${BUILD_DIR}/build_binutils
-RUN NPROC="${NPROC:-$(( ($(nproc) + 1) / 2 ))}" \
-    && ${BUILD_DIR}/binutils-${BINUTILS_VERSION}/configure \
+RUN ${BUILD_DIR}/binutils-${BINUTILS_VERSION}/configure \
         --target=${TARGET} \
         --prefix=${PREFIX} \
         --with-sysroot \
         --disable-nls \
         --disable-werror \
         --enable-default-execstack=no \
-    && make -j"${NPROC}" \
+    && make -j"$(nproc)" \
     && make install-strip
 
 WORKDIR ${BUILD_DIR}/build_gcc
 ENV PATH="${PREFIX}/bin:${PATH}"
-RUN NPROC="${NPROC:-$(( ($(nproc) + 1) / 2 ))}" \
-    && command -v ${TARGET}-as \
+RUN command -v ${TARGET}-as \
     && ${BUILD_DIR}/gcc-${GCC_VERSION}/configure \
         --target=${TARGET} \
         --prefix=${PREFIX} \
@@ -106,9 +100,9 @@ RUN NPROC="${NPROC:-$(( ($(nproc) + 1) / 2 ))}" \
         --without-headers \
         --enable-initfini-array \
         --disable-hosted-libstdcxx \
-    && make -j"${NPROC}" all-gcc \
-    && make -j"${NPROC}" all-target-libgcc \
-    && make -j"${NPROC}" all-target-libstdc++-v3 \
+    && make -j"$(nproc)" all-gcc \
+    && make -j"$(nproc)" all-target-libgcc \
+    && make -j"$(nproc)" all-target-libstdc++-v3 \
     && make install-strip-gcc \
     && make install-strip-target-libgcc \
     && make install-strip-target-libstdc++-v3 \
