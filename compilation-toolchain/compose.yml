@@ -1,10 +1,10 @@
 services:
-  kfs-toolchain:
+  kfs-compilation-toolchain:
     build:
       context: .
       args:
-        - TARGET=i386-elf
-        - NPROC=12
+        - TARGET=${TARGET:-i386-elf}
+        - NPROC=${NPROC:-}
     user: "${UID:-0}:${GID:-0}"
     volumes:
       - ..:/kfs
