@@ -1,0 +1,15 @@
+# Build
+/kfs-1
+/objects/
+*.o
+*.d
+
+# Environment
+.env*
+!.env*.template
+
+# Editors
+.vscode/
+.idea/
+*.swp
+*~
