@@ -10,11 +10,12 @@ CC              := gcc
 CFLAGS          := -m32 -std=gnu23 \
                    -ffreestanding -fno-builtin -nostdlib -nodefaultlibs \
                    -fno-stack-protector \
+                   -no-pie \
                    -Wall -Wextra -Werror
 
 AS              := nasm
 ASFLAGS         := -f elf32 \
-                   -w+all -w+error
+                   -w+error
 
 # Linkage
 LD_FLAGS        := -T ./linker/i386-kernel.ld
