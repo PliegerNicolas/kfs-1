@@ -14,15 +14,10 @@ HOST_MAPPED_UID ?= 0
 HOST_MAPPED_GID ?= 0
 
 #* *************************************************************************** *#
-#* *                                  RULES                                  * *#
+#* *                                  DOCKER                                 * *#
 #* *************************************************************************** *#
 
-.PHONY: all
-all:
-
-
-.PHONY: compile
-compile:
+define compilation-toolchain
 	docker build \
 		--build-arg TARGET_TRIPLET=${TARGET_TRIPLET} \
 		--tag kfs-compilation-toolchain:${TARGET_TRIPLET} \
@@ -32,13 +27,25 @@ compile:
 		--init \
 		--user ${HOST_MAPPED_UID}:${HOST_MAPPED_GID} \
 		--volume ./kernel:/kfs \
-		kfs-compilation-toolchain:${TARGET_TRIPLET}
+		kfs-compilation-toolchain:${TARGET_TRIPLET} \
+		$(1)
+endef
+
+#* *************************************************************************** *#
+#* *                                  RULES                                  * *#
+#* *************************************************************************** *#
+
+.PHONY: all
+all:
+	$(call compilation-toolchain,all)
 
 .PHONY: clean
 clean:
+	$(call compilation-toolchain,clean)
 
 .PHONY: fclean
 fclean:
+	$(call compilation-toolchain,fclean)
 
 .PHONY: re
 re: fclean
