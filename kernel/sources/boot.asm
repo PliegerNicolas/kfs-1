@@ -12,9 +12,5 @@
 ; kernel_init()
 kernel_init:
 
-; kernel_halt()
-kernel_halt:
-
 global kernel_init
-global kernel_halt
 extern kmain
