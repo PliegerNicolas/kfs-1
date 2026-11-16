@@ -8,3 +8,9 @@
 ;   - Must specify the boot protocol: a specific file header (a magic number in the first bytes of the binary. Refer to selected bootloader specs).
 ;   - Must provide whatever the ABI of the compiler used for the kernel's non-ASM code expects.
 ;   - Must export the entry symbol expected by the linker script (file: ../linker/kernel.ld).
+
+; kernel_init()
+kernel_init:
+
+global kernel_init
+extern kmain
