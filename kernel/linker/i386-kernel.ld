@@ -24,15 +24,37 @@ SECTIONS
     HIDDEN(KERNEL_PHYSICAL_START_ADDR = 1M);
     . = KERNEL_PHYSICAL_START_ADDR;
 
-    /* The program's code. */
-    .text : { *(.text .text.*) }
+    PROVIDE(_image_start = .);
+
+    /* The program's code. The multiboot header comes first so the bootloader finds it early in the file. */
+    .text ALIGN(CONSTANT(MAXPAGESIZE)) : {
+        PROVIDE(_text_start = .);
+        KEEP(*(.multiboot))
+        *(.text .text.*)
+        PROVIDE(_text_end = .);
+    }
 
     /* Read-only data (constants, string literals). */
-    .rodata : { *(.rodata .rodata.*) }
+    .rodata ALIGN(CONSTANT(MAXPAGESIZE)) : {
+        PROVIDE(_rodata_start = .);
+        *(.rodata .rodata.*)
+        PROVIDE(_rodata_end = .);
+    }
 
     /* Initialized read-write data. */
-    .data : { *(.data .data.*) }
+    .data ALIGN(CONSTANT(MAXPAGESIZE)) : {
+        PROVIDE(_data_start = .);
+        *(.data .data.*)
+        PROVIDE(_data_end = .);
+    }
 
     /* Uninitialized read-write data (zeroed at startup). */
-    .bss : { *(COMMON) *(.bss .bss.*) }
+    .bss ALIGN(CONSTANT(MAXPAGESIZE)) : {
+        PROVIDE(_bss_start = .);
+        *(COMMON)
+        *(.bss .bss.*)
+        PROVIDE(_bss_end = .);
+    }
+
+    PROVIDE(_image_end = .);
 }
