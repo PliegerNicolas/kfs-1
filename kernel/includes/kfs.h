@@ -16,6 +16,9 @@
 /* Project headers */
 
 /* Freestanding headers */
+#include <stddef.h>
+#include <stdint.h>
+#include <stdbool.h>
 
 /* *************************************************************************** */
 /* *                              PROJECT MACROS                             * */
@@ -38,6 +41,14 @@
 /* *************************************************************************** */
 /* *                                PROTOTYPES                               * */
 /* *************************************************************************** */
+
+/* boot.asm */
+void    kernel_init(void) __attribute__((noreturn));
+
+/* halt.asm */
+void    kernel_halt(void) __attribute__((noreturn));
+
+void    kernel_main(void);
 
 /* *************************************************************************** */
 /* *                             INLINE FUNCTIONS                            * */
