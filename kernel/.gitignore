@@ -1,5 +1,6 @@
 # Build
 /kfs-1
+/kfs-1.*
 /objects/
 *.o
 *.d

@@ -17,12 +17,11 @@
 /* Hidden symbols (used as variables). */
 
 HIDDEN(KERNEL_PHYSICAL_START_ADDR = 1M);
-HIDDEN(KERNEL_ENTRY_SYMBOL = _start);
+HIDDEN(KERNEL_ENTRY_SYMBOL = kernel_init);
 
-/* ***** ***** ***** ***** ***** */
 
-OUTPUT_FORMAT(elf32-i386)
-OUTPUT_ARCH(i386)
+
+
 
 ENTRY(KERNEL_ENTRY_SYMBOL)
 
@@ -31,4 +30,16 @@ SECTIONS
 {
     /* Start address: the sections below are placed one after another from here. */
     . = KERNEL_PHYSICAL_START_ADDR;
+
+    /* The program's code. */
+    .text : { *(.text .text.*) }
+
+    /* Read-only data (constants, string literals). */
+    .rodata : { *(.rodata .rodata.*) }
+
+    /* Initialized read-write data. */
+    .data : { *(.data .data.*) }
+
+    /* Uninitialized read-write data (zeroed at startup). */
+    .bss : { *(COMMON) *(.bss .bss.*) }
 }
