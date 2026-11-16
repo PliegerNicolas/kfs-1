@@ -1,10 +1,34 @@
-/* https://wiki.osdev.org/Bare_Bones & https://wiki.osdev.org/Linker_Scripts */
+/*
+ * Intent:
+ * This GNU linker (ld) script is intended for i386 systems.
+ *
+ * Documentation:
+ * - https://sourceware.org/binutils/docs/ld/Scripts.html
+ * - https://wiki.osdev.org/Bare_Bones
+ * - https://wiki.osdev.org/Linker_Scripts
+ *
+ * Good To Know:
+ * - Our kernel does not provide paging -yet-: it must run at the physical address it is linked at.
+ * - The first MiB of memory is the CPU's real-mode address space.
+ *   Firmware and hardware use parts of it, and firmware may reserve additional space.
+ *   Our kernel must never overwrite them.
+ */
 
-/* The bootloader will look at this image and start execution at the symbol designated as the entry point. */
-ENTRY(_start)
+/* Hidden symbols (used as variables). */
 
-/* Tell where the various sections of the object files will be put in the final image. */
+HIDDEN(KERNEL_PHYSICAL_START_ADDR = 1M);
+HIDDEN(KERNEL_ENTRY_SYMBOL = _start);
+
+/* ***** ***** ***** ***** ***** */
+
+OUTPUT_FORMAT(elf32-i386)
+OUTPUT_ARCH(i386)
+
+ENTRY(KERNEL_ENTRY_SYMBOL)
+
+/* Matches object file sections (.text, .data, ...) by name, groups them and maps each group to an address in memory. */
 SECTIONS
 {
-    . = 1M;
+    /* Start address: the sections below are placed one after another from here. */
+    . = KERNEL_PHYSICAL_START_ADDR;
 }
