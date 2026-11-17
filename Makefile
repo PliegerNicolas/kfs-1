@@ -31,6 +31,20 @@ define compilation-toolchain
 		$(1)
 endef
 
+define create-iso
+	docker build \
+		--tag kfs-create-iso \
+		./docker/createIso
+	docker run \
+		--rm \
+		--init \
+		--user ${HOST_MAPPED_UID}:${HOST_MAPPED_GID} \
+		--volume ./iso:/kfs \
+		--volume ./kernel:/kernel:ro \
+		kfs-create-iso \
+		$(1)
+endef
+
 #* *************************************************************************** *#
 #* *                                  RULES                                  * *#
 #* *************************************************************************** *#
@@ -39,13 +53,19 @@ endef
 all:
 	$(call compilation-toolchain,all)
 
+.PHONY: iso
+iso: all
+	$(call create-iso,all)
+
 .PHONY: clean
 clean:
 	$(call compilation-toolchain,clean)
+	$(call create-iso,clean)
 
 .PHONY: fclean
 fclean:
 	$(call compilation-toolchain,fclean)
+	$(call create-iso,fclean)
 
 .PHONY: re
-re: fclean
+re: fclean all
