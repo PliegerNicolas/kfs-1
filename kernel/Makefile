@@ -13,6 +13,7 @@ CFLAGS          := -m32 -std=gnu23 \
                    -no-pie \
                    -Wall -Wextra -Werror -O3
 
+# TODO: use the assembler that comes with gcc.
 AS              := nasm
 ASFLAGS         := -f elf32 \
                    -w+error

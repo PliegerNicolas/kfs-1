@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-# Builds a project by running its Makefile with the cross-compiler toolchain.
+# Provides a cross-compiler environment (gcc, as). It is intended for compilation commands to be forwarded to it.
 # Based on: https://wiki.osdev.org/GCC_Cross-Compiler
 #
 # Usage:
@@ -14,9 +14,9 @@
 #       Must map to the host user, so artefacts are owned by it.
 #       Usually 1000:1000 or 0:0. Differs between rootless and rootful Docker. (cf. https://docs.docker.com/engine/security/rootless/uid-gid-mapping/)
 
-########################################################################### #
-#                               CUSTOMIZABLE                              # #
-########################################################################### #
+# ########################################################################### #
+# #                               CUSTOMIZABLE                              # #
+# ########################################################################### #
 
 # Image
 ARG DEBIAN_VERSION=12.15-slim
@@ -38,9 +38,9 @@ ARG BINUTILS_SHA_256=154ab23b60070e8f27013c22977f1129425d67d1e8acd6e13010e617811
 ARG GCC_VERSION=16.2.0
 ARG GCC_SHA_256=e6738e29597f733270731aa90600f37ffdc045079dfc27ec7e8192cc81085c3e
 
-########################################################################### #
-#                                  BUILD                                  # #
-########################################################################### #
+# ########################################################################### #
+# #                                  BUILD                                  # #
+# ########################################################################### #
 
 FROM debian:${DEBIAN_VERSION} AS build
 
@@ -116,9 +116,9 @@ RUN command -v ${TARGET_TRIPLET}-as \
         ln -s "${bin}" "${PREFIX}/aliases/${bin_name_stripped}"; \
     done
 
-########################################################################### #
-#                                   RUN                                   # #
-########################################################################### #
+# ########################################################################### #
+# #                                   RUN                                   # #
+# ########################################################################### #
 
 FROM debian:${DEBIAN_VERSION} AS run
 
@@ -127,16 +127,18 @@ FROM debian:${DEBIAN_VERSION} AS run
 RUN --mount=type=cache,target=/var/lib/apt/lists,sharing=locked \
     apt-get update \
     && apt-get install --yes --no-install-recommends \
-        grub-common \
-        grub-pc-bin \
         libgmp10 \
         libisl23 \
         libmpc3 \
-        libmpfr6 \
-        make \
-        mtools \
-        nasm \
-        xorriso
+        libmpfr6
+
+        # make \
+
+        # grub-common \
+        # grub-pc-bin \
+        # mtools \
+        # nasm \
+        # xorriso
 
 # 2. Define stage dependent arguments and environment variables
 
@@ -154,5 +156,5 @@ WORKDIR /kfs
 
 # 5. Run make, targets default to "all".
 
-ENTRYPOINT [ "make" ]
-CMD [ "all" ]
+ENTRYPOINT [ "gcc" ]
+CMD [ ]
