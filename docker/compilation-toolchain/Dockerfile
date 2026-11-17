@@ -1,15 +1,18 @@
 # syntax=docker/dockerfile:1
 
-# Provides a cross-compiler environment (gcc, as). It is intended for compilation commands to be forwarded to it.
+# Provides a cross-compiler environment (gcc, as, ld, objcopy, ...).
+# Each run allows execution of one command.
 # Based on: https://wiki.osdev.org/GCC_Cross-Compiler
 #
 # Usage:
-#   ROOTLESS: docker run --rm --user "0:0" --volume "${PWD}":/kfs <image> [target...]
-#   ROOTFUL:  docker run --rm --user "$(id -u):$(id -g)" --volume "${PWD}":/kfs <image> [target...]
+#   ROOTLESS: docker run --rm --user "0:0" --volume "${PWD}":/kfs <image> <tool> [args...]
+#   ROOTFUL:  docker run --rm --user "$(id -u):$(id -g)" --volume "${PWD}":/kfs <image> <tool> [args...]
 #
 # Documentation:
+#   <tool> [args...]
+#       Any toolchain binary, prefixed (i386-elf-gcc) or not (gcc).
 #   --volume <project>:/kfs
-#       Must map to the folder holding the Makefile to run. Artefacts are written accordingly.
+#       Must map to the folder the paths in [args...] are relative to. Artefacts are written accordingly.
 #   --user <uid>:<gid>
 #       Must map to the host user, so artefacts are owned by it.
 #       Usually 1000:1000 or 0:0. Differs between rootless and rootful Docker. (cf. https://docs.docker.com/engine/security/rootless/uid-gid-mapping/)
@@ -132,14 +135,6 @@ RUN --mount=type=cache,target=/var/lib/apt/lists,sharing=locked \
         libmpc3 \
         libmpfr6
 
-        # make \
-
-        # grub-common \
-        # grub-pc-bin \
-        # mtools \
-        # nasm \
-        # xorriso
-
 # 2. Define stage dependent arguments and environment variables
 
 # Binaries
@@ -154,7 +149,6 @@ COPY --from=build ${PREFIX} ${PREFIX}
 
 WORKDIR /kfs
 
-# 5. Run make, targets default to "all".
+# 5. Default command (user providable ENTRYPOINT and CMD).
 
-ENTRYPOINT [ "gcc" ]
-CMD [ ]
+CMD [ "gcc", "--version" ]
