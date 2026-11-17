@@ -1,4 +1,4 @@
-# Usage: include mk/static/ansi-codes.mk
+# Usage: include mk/ansi-codes.mk
 
 #* *************************************************************************** *#
 #* *                                  COMMON                                 * *#

@@ -1,4 +1,4 @@
-# Usage: include mk/static/messages.mk
+# Usage: include mk/messages.mk
 
 #* *************************************************************************** *#
 #* *                               REQUIREMENTS                              * *#
@@ -30,6 +30,10 @@ endef
 
 define messages.compiling
     $(call messages.print,🔨 $(YELLOW)Compiling:$(RESET))
+endef
+
+define messages.compiling_once
+    $(if $(messages.compiling_done),,$(eval messages.compiling_done := 1)$(call messages.compiling))
 endef
 
 define messages.build_object

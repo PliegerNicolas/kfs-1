@@ -11,7 +11,7 @@ CFLAGS          := -m32 -std=gnu23 \
                    -ffreestanding -fno-builtin -nostdlib -nodefaultlibs \
                    -fno-stack-protector \
                    -no-pie \
-                   -Wall -Wextra -Werror
+                   -Wall -Wextra -Werror -O3
 
 AS              := nasm
 ASFLAGS         := -f elf32 \
@@ -27,21 +27,38 @@ ARTEFACT_NAME   := $(NAME).bin
 #* *                                  FILES                                  * *#
 #* *************************************************************************** *#
 
-# Directories
+#* SOURCES (.c, .asm, ...) *#
 SOURCES_DIR_PATH    := sources
-INCLUDES_DIR_PATH   := includes
-OBJECTS_DIR_PATH    := objects
+SOURCES_FILE_NAMES  := kernel_boot.asm \
+                       kernel_halt.asm \
+                       kernel_main.c
 
-include mk/sources.mk
-include mk/objects.mk
-include mk/includes.mk
+define sources.files_in_directory
+    $(foreach file,$(2),$(if $(filter $(1),$(dir $(file))),$(file)))
+endef
+define sources.sort_by_directory
+    $(foreach directory,$(sort $(dir $(1))),$(sort $(call sources.files_in_directory,$(directory),$(1))))
+endef
+
+SOURCES             := $(addprefix $(SOURCES_DIR_PATH)/,$(call sources.sort_by_directory,$(SOURCES_FILE_NAMES)))
+
+#* INCLUDES (.h) *#
+INCLUDES_DIR_PATH   := includes
+INCLUDE_FLAGS       := $(addprefix -I ,$(INCLUDES_DIR_PATH))
+
+#* OBJECT (.o) *#
+OBJECTS_DIR_PATH    := objects
+OBJECTS             := $(patsubst $(SOURCES_DIR_PATH)/%,$(OBJECTS_DIR_PATH)/%.o,$(SOURCES))
+
+#* DEPENDENCIES (.d) *#
+DEPENDENCIES        := $(OBJECTS:%.o=%.d)
 
 #* *************************************************************************** *#
 #* *                                  UTILS                                  * *#
 #* *************************************************************************** *#
 
-include mk/static/ansi-codes.mk
-include mk/static/messages.mk
+include mk/ansi-codes.mk
+include mk/messages.mk
 
 #* *************************************************************************** *#
 #* *                                  RULES                                  * *#
@@ -55,19 +72,15 @@ $(ARTEFACT_NAME): $(OBJECTS)
 	@$(CC) $(CFLAGS) $(INCLUDE_FLAGS) -o $@ $(OBJECTS) $(LD_FLAGS)
 	@$(call messages.success)
 
-.PHONY: compiling
-compiling:
-	@$(call messages.compiling)
-
-$(OBJECTS): | compiling
-
 -include $(DEPENDENCIES)
 $(OBJECTS_DIR_PATH)/%.c.o: $(SOURCES_DIR_PATH)/%.c
+	@$(call messages.compiling_once)
 	@mkdir -p $(@D)
 	@$(call messages.build_object,$<)
 	@$(CC) $(CFLAGS) -MMD -MP -MF $(@:%.o=%.d) $(INCLUDE_FLAGS) -c $< -o $@
 
 $(OBJECTS_DIR_PATH)/%.asm.o: $(SOURCES_DIR_PATH)/%.asm
+	@$(call messages.compiling_once)
 	@mkdir -p $(@D)
 	@$(call messages.build_object,$<)
 	@$(AS) $(ASFLAGS) -MD $(@:%.o=%.d) -MP $(INCLUDE_FLAGS) $< -o $@
