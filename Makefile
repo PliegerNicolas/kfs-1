@@ -39,6 +39,10 @@ endef
 all:
 	$(call compilation-toolchain,all)
 
+.PHONY: iso
+iso:
+	$(call compilation-toolchain,iso)
+
 .PHONY: clean
 clean:
 	$(call compilation-toolchain,clean)

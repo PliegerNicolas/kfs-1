@@ -127,12 +127,16 @@ FROM debian:${DEBIAN_VERSION} AS run
 RUN --mount=type=cache,target=/var/lib/apt/lists,sharing=locked \
     apt-get update \
     && apt-get install --yes --no-install-recommends \
+        grub-common \
+        grub-pc-bin \
         libgmp10 \
         libisl23 \
         libmpc3 \
         libmpfr6 \
         make \
-        nasm
+        mtools \
+        nasm \
+        xorriso
 
 # 2. Define stage dependent arguments and environment variables
 
