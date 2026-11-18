@@ -3,24 +3,27 @@
 #* *************************************************************************** *#
 
 # Project
-NAME            := kfs-1
+NAME                := kfs-1
+
+# Compilation toolchain
+COMPILATION_TOOLCHAIN_RUNNER ?=
 
 # Compilation flags and utils
-CC              := gcc
-CFLAGS          := -m32 -std=gnu23 \
-                   -ffreestanding -fno-builtin -nostdlib -nodefaultlibs \
-                   -fno-stack-protector \
-                   -no-pie \
-                   -Wall -Wextra -Werror -O3
+CC                  := $(COMPILATION_TOOLCHAIN_RUNNER) gcc
+CFLAGS              := -m32 -std=gnu23 \
+                       -ffreestanding -fno-builtin -nostdlib -nodefaultlibs \
+                       -fno-stack-protector \
+                       -no-pie \
+                       -Wall -Wextra -Werror -O3
 
-AS              := as
-ASFLAGS         := --32
+AS                  := $(COMPILATION_TOOLCHAIN_RUNNER) as
+ASFLAGS             := --32
 
 # Linkage
-LD_FLAGS        := -T ./linker/i386-kernel.ld
+LD_FLAGS            := -T ./linker/i386-kernel.ld
 
 # Artefact
-ARTEFACT_NAME   := $(NAME).bin
+ARTEFACT_NAME       := $(NAME)
 
 #* *************************************************************************** *#
 #* *                                  FILES                                  * *#
