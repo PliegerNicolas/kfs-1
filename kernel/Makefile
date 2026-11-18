@@ -14,9 +14,8 @@ CFLAGS          := -m32 -std=gnu23 \
                    -Wall -Wextra -Werror -O3
 
 # TODO: use the assembler that comes with gcc.
-AS              := nasm
-ASFLAGS         := -f elf32 \
-                   -w+error
+AS              := as
+ASFLAGS         := --32
 
 # Linkage
 LD_FLAGS        := -T ./linker/i386-kernel.ld
@@ -34,9 +33,9 @@ ISODIR_PATH     := iso
 
 #* SOURCES (.c, .asm, ...) *#
 SOURCES_DIR_PATH    := sources
-SOURCES_FILE_NAMES  := kernel_boot.asm \
-                       kernel_halt.asm \
-                       kernel_main.c
+SOURCES_FILE_NAMES  := boot.s \
+                       halt.s \
+                       main.c
 
 define sources.files_in_directory
     $(foreach file,$(2),$(if $(filter $(1),$(dir $(file))),$(file)))
@@ -92,11 +91,11 @@ $(OBJECTS_DIR_PATH)/%.c.o: $(SOURCES_DIR_PATH)/%.c
 	@$(call messages.build_object,$<)
 	@$(CC) $(CFLAGS) -MMD -MP -MF $(@:%.o=%.d) $(INCLUDE_FLAGS) -c $< -o $@
 
-$(OBJECTS_DIR_PATH)/%.asm.o: $(SOURCES_DIR_PATH)/%.asm
+$(OBJECTS_DIR_PATH)/%.s.o: $(SOURCES_DIR_PATH)/%.s
 	@$(call messages.compiling_once)
 	@mkdir -p $(@D)
 	@$(call messages.build_object,$<)
-	@$(AS) $(ASFLAGS) -MD $(@:%.o=%.d) -MP $(INCLUDE_FLAGS) $< -o $@
+	@$(AS) $(ASFLAGS) -MD $(@:%.o=%.d) $(INCLUDE_FLAGS) $< -o $@
 
 .PHONY: clean
 clean:
