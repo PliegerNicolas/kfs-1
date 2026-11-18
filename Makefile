@@ -6,9 +6,11 @@
 NAME                := kfs-1
 
 # Docker: Compilation-toolchain
+COMPILATION_TOOLCHAIN_CONTAINER_NAME := $(NAME)-compilation-toolchain
 TARGET_TRIPLET      := i386-elf
 
 # Docker: Iso-toolchain
+ISO_TOOLCHAIN_CONTAINER_NAME := $(NAME)-iso-toolchain
 GRUB_PLATFORM       := i386-pc
 
 #* *************************************************************************** *#

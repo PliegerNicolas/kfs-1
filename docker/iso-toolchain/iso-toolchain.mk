@@ -4,7 +4,7 @@
 #* *                               REQUIREMENTS                              * *#
 #* *************************************************************************** *#
 
-iso_toolchain.required_variables := GRUB_PLATFORM
+iso_toolchain.required_variables := GRUB_PLATFORM ISO_TOOLCHAIN_CONTAINER_NAME
 
 $(foreach variable,$(iso_toolchain.required_variables),$(if $(strip $($(variable))),,$(error $(variable) is undefined or empty)))
 
@@ -14,7 +14,7 @@ $(foreach variable,$(iso_toolchain.required_variables),$(if $(strip $($(variable
 
 iso_toolchain.directory      := $(patsubst %/,%,$(dir $(lastword $(MAKEFILE_LIST))))
 iso_toolchain.image_name     := kfs-iso-toolchain:$(GRUB_PLATFORM)
-iso_toolchain.container_name := kfs-iso-toolchain
+iso_toolchain.container_name := $(ISO_TOOLCHAIN_CONTAINER_NAME)
 
 #* *************************************************************************** *#
 #* *                                 HELPERS                                 * *#

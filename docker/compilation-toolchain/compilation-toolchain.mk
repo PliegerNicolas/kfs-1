@@ -4,7 +4,7 @@
 #* *                               REQUIREMENTS                              * *#
 #* *************************************************************************** *#
 
-compilation_toolchain.required_variables := TARGET_TRIPLET
+compilation_toolchain.required_variables := TARGET_TRIPLET COMPILATION_TOOLCHAIN_CONTAINER_NAME
 
 $(foreach variable,$(compilation_toolchain.required_variables),$(if $(strip $($(variable))),,$(error $(variable) is undefined or empty)))
 
@@ -14,7 +14,7 @@ $(foreach variable,$(compilation_toolchain.required_variables),$(if $(strip $($(
 
 compilation_toolchain.directory      := $(patsubst %/,%,$(dir $(lastword $(MAKEFILE_LIST))))
 compilation_toolchain.image_name     := kfs-compilation-toolchain:$(TARGET_TRIPLET)
-compilation_toolchain.container_name := kfs-compilation-toolchain
+compilation_toolchain.container_name := $(COMPILATION_TOOLCHAIN_CONTAINER_NAME)
 
 #* *************************************************************************** *#
 #* *                                 HELPERS                                 * *#
