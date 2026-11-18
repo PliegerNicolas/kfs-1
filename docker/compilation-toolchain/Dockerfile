@@ -5,8 +5,8 @@
 # Based on: https://wiki.osdev.org/GCC_Cross-Compiler
 #
 # Usage:
-#   ROOTLESS: docker run --rm --user "0:0" --volume "${PWD}":/kfs <image> <tool> [args...]
-#   ROOTFUL:  docker run --rm --user "$(id -u):$(id -g)" --volume "${PWD}":/kfs <image> <tool> [args...]
+#   ROOTLESS: docker run --rm --init --user "0:0" --volume "${PWD}":/kfs <docker_image> <tool> [args...]
+#   ROOTFUL:  docker run --rm --init --user "$(id -u):$(id -g)" --volume "${PWD}":/kfs <docker_image> <tool> [args...]
 #
 # Documentation:
 #   <tool> [args...]

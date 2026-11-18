@@ -1,61 +1,68 @@
 # syntax=docker/dockerfile:1
 
-# TODO: tutorial
+# Provides a GRUB bootable ISO environment (grub-mkrescue, xorriso, ...).
+# Each run allows execution of one command.
+# Based on: https://wiki.osdev.org/Bare_Bones#Booting_the_Operating_System
+#
+# Usage:
+#   ROOTLESS: docker run --rm --init --user "0:0" --volume "${PWD}":/kfs <docker_image> <tool> [args...]
+#   ROOTFUL:  docker run --rm --init --user "$(id -u):$(id -g)" --volume "${PWD}":/kfs <docker_image> <tool> [args...]
+#
+# Documentation:
+#   <tool> [args...]
+#       Any GRUB or xorriso binary. Typically: grub-mkrescue -o <name>.iso <iso_dir>
+#   --volume <project>:/kfs
+#       Must map to the folder the paths in [args...] are relative to. Artefacts are written accordingly.
+#       <iso_dir> must contain at least boot/grub/grub.cfg.
+#   --user <uid>:<gid>
+#       Must map to the host user, so artefacts are owned by it.
+#       Usually 1000:1000 or 0:0. Differs between rootless and rootful Docker. (cf. https://docs.docker.com/engine/security/rootless/uid-gid-mapping/)
 
-########################################################################### #
-#                               CUSTOMIZABLE                              # #
-########################################################################### #
+# ########################################################################### #
+# #                               CUSTOMIZABLE                              # #
+# ########################################################################### #
 
 # Image
 ARG DEBIAN_VERSION=12.15-slim
 
-# Compilation
-ARG TARGET_ARCH=i386
+# GRUB
+#   https://man.archlinux.org/man/grub-install or grub-install --help (flag: --target).
+ARG GRUB_PLATFORM=i386-pc
 
-########################################################################### #
-#                                   RUN                                   # #
-########################################################################### #
+# ########################################################################### #
+# #                                   RUN                                   # #
+# ########################################################################### #
 
 FROM debian:${DEBIAN_VERSION} AS run
 
 # 1. Define stage dependent arguments and environment variables
 
-ARG TARGET_ARCH
+ARG GRUB_PLATFORM
 
 # 2. Install runtime dependencies.
 
-# TODO: fix this when internet is back and we have documentation.
-
 RUN --mount=type=cache,target=/var/lib/apt/lists,sharing=locked \
-    \
-    case "${TARGET_ARCH}" in \
-        i386*) grub_additional_deps="grub-pc-bin mtools";; \
-        i386*) grub_additional_deps="grub-efi-amd64-bin mtools";; \
-        i386*) grub_additional_deps="grub-efi-ia32-bin mtools";; \
-        i386*) grub_additional_deps="grub-ieee1275-bin mtools";; \
-        i386*) grub_additional_deps="grub-xen-bin mtools";; \
+    case "${GRUB_PLATFORM}" in \
+        i386-pc) \
+            grub_platform_deps="grub-pc-bin";; \
+        i386-efi) \
+            grub_platform_deps="grub-efi-ia32-bin mtools";; \
+        x86_64-efi) \
+            grub_platform_deps="grub-efi-amd64-bin mtools";; \
         *) \
-            printf 'Unrecognized TARGET_ARCH: %s' "${TARGET_ARCH}." >&2; \
-            exit 1; \
-            ;; \
+            printf 'Unrecognized or unsupported GRUB_PLATFORM: %s.\n' "${GRUB_PLATFORM}" >&2; \
+            exit 1;; \
     esac \
-    \
-    apt-get update \
+    && apt-get update \
     && apt-get install --yes --no-install-recommends \
         grub-common \
         xorriso \
-        ${grub_additional_deps}
+        ${grub_platform_deps}
 
 # 3. Configure the runtime environment.
 
-WORKDIR /iso
+WORKDIR /kfs
 
-# 4. Setup environment
+# 4. Default command (user providable ENTRYPOINT and CMD).
 
-# TODO: 2 volumes or more ? Setup structure here or enforce structure and let user provide it ?
-
-RUN mkdir -p ./boot/grub \
-    && touch ./boot/grub/grub.cfg \
-    && touch ./boot/kernel.bin
-
-# 5. Run make, targets default to "all".
+CMD [ "grub-mkrescue", "--version" ]
