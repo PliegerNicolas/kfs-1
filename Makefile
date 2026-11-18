@@ -42,11 +42,14 @@ clean: compilation-toolchain.down iso-toolchain.down
 	@$(MAKE) -C iso $@
 
 .PHONY: fclean
-fclean: compilation-toolchain.purge iso-toolchain.purge
+fclean: compilation-toolchain.down iso-toolchain.down
 	@$(MAKE) -C kernel $@
 	@$(MAKE) -C iso $@
 
 .PHONY: re
-re:
-	@$(MAKE) fclean
+re: fclean
 	@$(MAKE) all
+
+.PHONY: purge
+purge: compilation-toolchain.purge iso-toolchain.purge
+	@$(MAKE) fclean
