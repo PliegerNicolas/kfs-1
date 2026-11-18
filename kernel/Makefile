@@ -13,7 +13,6 @@ CFLAGS          := -m32 -std=gnu23 \
                    -no-pie \
                    -Wall -Wextra -Werror -O3
 
-# TODO: use the assembler that comes with gcc.
 AS              := as
 ASFLAGS         := --32
 
@@ -31,7 +30,7 @@ ISODIR_PATH     := iso
 #* *                                  FILES                                  * *#
 #* *************************************************************************** *#
 
-#* SOURCES (.c, .asm, ...) *#
+#* SOURCES (.c, .s, ...) *#
 SOURCES_DIR_PATH    := sources
 SOURCES_FILE_NAMES  := boot.s \
                        halt.s \

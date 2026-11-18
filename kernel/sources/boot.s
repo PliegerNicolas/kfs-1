@@ -19,8 +19,8 @@
     .include "kfs.inc"
 
 # External symbols to reference
-    .extern kernel_main                                             # C entry point (sources/kernel_main.c).
-    .extern kernel_halt                                             # Final CPU state, never returns (sources/kernel_halt.s).
+    .extern kernel_main                                             # C entry point (sources/main.c).
+    .extern kernel_halt                                             # Final CPU state, never returns (sources/halt.s).
 
 # Constants
     .set STACK_SIZE,         16 * 1024                              # 16 KiB. As specified by the documentation (cf. osdev).
