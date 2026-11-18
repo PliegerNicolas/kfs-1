@@ -59,8 +59,8 @@ DEPENDENCIES        := $(OBJECTS:%.o=%.d)
 #* *                                  UTILS                                  * *#
 #* *************************************************************************** *#
 
-include mk/ansi-codes.mk
-include mk/messages.mk
+include ../mk/ansi-codes.mk
+include ../mk/messages.mk
 
 #* *************************************************************************** *#
 #* *                                  RULES                                  * *#
