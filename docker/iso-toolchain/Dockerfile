@@ -5,8 +5,15 @@
 # Based on: https://wiki.osdev.org/Bare_Bones#Booting_the_Operating_System
 #
 # Usage:
-#   ROOTLESS: docker run --rm --init --user "0:0" --volume "${PWD}":/kfs <docker_image> <tool> [args...]
-#   ROOTFUL:  docker run --rm --init --user "$(id -u):$(id -g)" --volume "${PWD}":/kfs <docker_image> <tool> [args...]
+#   One-shot, a container per command:
+#     ROOTLESS: docker run --rm --init --user "0:0" --volume "${PWD}":/kfs <docker_image> <tool> [args...]
+#     ROOTFUL:  docker run --rm --init --user "$(id -u):$(id -g)" --volume "${PWD}":/kfs <docker_image> <tool> [args...]
+#
+#   Long-lived, a container for many commands:
+#     ROOTLESS: docker run --detach --rm --init --name <container> --user "0:0" --volume "${PWD}":/kfs <docker_image> sleep infinity
+#     ROOTFUL:  docker run --detach --rm --init --name <container> --user "$(id -u):$(id -g)" --volume "${PWD}":/kfs <docker_image> sleep infinity
+#     Then:     docker exec --workdir /kfs/<subdir> <container> <tool> [args...]
+#     Finally:  docker container rm --force <container>
 #
 # Documentation:
 #   <tool> [args...]
