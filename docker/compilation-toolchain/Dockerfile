@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # Provides a cross-compiler environment (gcc, as, ld, objcopy, ...).
-# Each run allows execution of one command.
+# The container's lifetime's responsability is yours.
 # Based on: https://wiki.osdev.org/GCC_Cross-Compiler
 #
 # Usage:

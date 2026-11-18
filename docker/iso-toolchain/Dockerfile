@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # Provides a GRUB bootable ISO environment (grub-mkrescue, xorriso, ...).
-# Each run allows execution of one command.
+# The container's lifetime's responsability is yours.
 # Based on: https://wiki.osdev.org/Bare_Bones#Booting_the_Operating_System
 #
 # Usage:
