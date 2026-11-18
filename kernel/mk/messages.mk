@@ -28,10 +28,6 @@ define messages.link
     $(call messages.print,🔗 $(YELLOW)Linking $(BOLD)$(CYAN)$(1)$(RESET)$(YELLOW)...$(RESET))
 endef
 
-define messages.iso
-    $(call messages.print,💿 $(YELLOW)Building ISO $(BOLD)$(CYAN)$(1)$(RESET)$(YELLOW)...$(RESET))
-endef
-
 define messages.compiling
     $(call messages.print,🔨 $(YELLOW)Compiling:$(RESET))
 endef

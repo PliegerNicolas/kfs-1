@@ -2,6 +2,5 @@
 /kfs-1
 /kfs-1.*
 /objects/
-/iso/boot/kfs-1.bin
 *.o
 *.d
