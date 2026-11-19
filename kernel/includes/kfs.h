@@ -42,13 +42,11 @@
 /* *                                PROTOTYPES                               * */
 /* *************************************************************************** */
 
-/* boot.asm */
+/* sources/boot/boot.asm */
 void    kernel_init(void) __attribute__((noreturn));
 
-/* halt.asm */
+/* sources/boot/halt.asm */
 void    kernel_halt(void) __attribute__((noreturn));
-
-void    kernel_main(void);
 
 /* *************************************************************************** */
 /* *                             INLINE FUNCTIONS                            * */

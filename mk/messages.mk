@@ -1,4 +1,4 @@
-# Usage: include mk/static/messages.mk
+# Usage: include mk/messages.mk
 
 #* *************************************************************************** *#
 #* *                               REQUIREMENTS                              * *#
@@ -28,12 +28,16 @@ define messages.link
     $(call messages.print,🔗 $(YELLOW)Linking $(BOLD)$(CYAN)$(1)$(RESET)$(YELLOW)...$(RESET))
 endef
 
-define messages.iso
-    $(call messages.print,💿 $(YELLOW)Building ISO $(BOLD)$(CYAN)$(1)$(RESET)$(YELLOW)...$(RESET))
+define messages.packaging
+    $(call messages.print,💿 $(YELLOW)Packaging $(BOLD)$(CYAN)$(1)$(RESET)$(YELLOW)...$(RESET))
 endef
 
 define messages.compiling
     $(call messages.print,🔨 $(YELLOW)Compiling:$(RESET))
+endef
+
+define messages.compiling_once
+    $(if $(messages.compiling_done),,$(eval messages.compiling_done := 1)$(call messages.compiling))
 endef
 
 define messages.build_object
@@ -41,7 +45,7 @@ define messages.build_object
 endef
 
 define messages.clean
-    $(call messages.print,🗑️🧹 $(ORANGE)Cleaning up object files...$(RESET))
+    $(call messages.print,🗑️🧹 $(ORANGE)Cleaning up intermediate files...$(RESET))
 endef
 
 define messages.fclean

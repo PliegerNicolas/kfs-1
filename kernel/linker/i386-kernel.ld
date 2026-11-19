@@ -14,6 +14,8 @@
  *   Our kernel must never overwrite them.
 */
 
+/* TODO: make more flexible. Possibily arch independent or generate the file dynamically. */
+
 OUTPUT_ARCH(i386)
 ENTRY(kernel_init)
 
