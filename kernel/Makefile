@@ -3,31 +3,33 @@
 #* *************************************************************************** *#
 
 # Project
-NAME            := kfs-1
+NAME                := kfs-1
+
+# Compilation toolchain
+COMPILATION_TOOLCHAIN_RUNNER ?=
 
 # Compilation flags and utils
-CC              := gcc
-CFLAGS          := -m32 -std=gnu23 \
-                   -ffreestanding -fno-builtin -nostdlib -nodefaultlibs \
-                   -fno-stack-protector \
-                   -no-pie \
-                   -Wall -Wextra -Werror -O3
+CC                  := $(COMPILATION_TOOLCHAIN_RUNNER) gcc
+CFLAGS              := -m32 -std=gnu23 \
+                       -ffreestanding -fno-builtin -nostdlib -nodefaultlibs \
+                       -fno-stack-protector \
+                       -no-pie \
+                       -Wall -Wextra -Werror -O3
 
-AS              := nasm
-ASFLAGS         := -f elf32 \
-                   -w+error
+AS                  := $(COMPILATION_TOOLCHAIN_RUNNER) as
+ASFLAGS             := --32
 
 # Linkage
-LD_FLAGS        := -T ./linker/i386-kernel.ld
+LD_FLAGS            := -T ./linker/i386-kernel.ld
 
 # Artefact
-ARTEFACT_NAME   := $(NAME).bin
+ARTEFACT_NAME       := $(NAME)
 
 #* *************************************************************************** *#
 #* *                                  FILES                                  * *#
 #* *************************************************************************** *#
 
-#* SOURCES (.c, .asm, ...) *#
+#* SOURCES (.c, .s, ...) *#
 SOURCES_DIR_PATH    := sources
 SOURCES_FILE_NAMES  := $(sort $(patsubst $(SOURCES_DIR_PATH)/%,%, \
                        $(shell find $(SOURCES_DIR_PATH) -type f \
@@ -57,8 +59,8 @@ DEPENDENCIES        := $(OBJECTS:%.o=%.d)
 #* *                                  UTILS                                  * *#
 #* *************************************************************************** *#
 
-include mk/ansi-codes.mk
-include mk/messages.mk
+include ../mk/ansi-codes.mk
+include ../mk/messages.mk
 
 #* *************************************************************************** *#
 #* *                                  RULES                                  * *#
@@ -79,11 +81,11 @@ $(OBJECTS_DIR_PATH)/%.c.o: $(SOURCES_DIR_PATH)/%.c
 	@$(call messages.build_object,$<)
 	@$(CC) $(CFLAGS) -MMD -MP -MF $(@:%.o=%.d) $(INCLUDE_FLAGS) -c $< -o $@
 
-$(OBJECTS_DIR_PATH)/%.asm.o: $(SOURCES_DIR_PATH)/%.asm
+$(OBJECTS_DIR_PATH)/%.s.o: $(SOURCES_DIR_PATH)/%.s
 	@$(call messages.compiling_once)
 	@mkdir -p $(@D)
 	@$(call messages.build_object,$<)
-	@$(AS) $(ASFLAGS) -MD $(@:%.o=%.d) -MP $(INCLUDE_FLAGS) $< -o $@
+	@$(AS) $(ASFLAGS) -MD $(@:%.o=%.d) $(INCLUDE_FLAGS) $< -o $@
 
 .PHONY: clean
 clean:

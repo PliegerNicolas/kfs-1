@@ -48,8 +48,6 @@ void    kernel_init(void) __attribute__((noreturn));
 /* sources/boot/halt.asm */
 void    kernel_halt(void) __attribute__((noreturn));
 
-void    kernel_main(void);
-
 /* *************************************************************************** */
 /* *                             INLINE FUNCTIONS                            * */
 /* *************************************************************************** */
