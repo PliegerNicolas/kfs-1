@@ -4,7 +4,9 @@
 #* *                               REQUIREMENTS                              * *#
 #* *************************************************************************** *#
 
-compilation_toolchain.required_variables := TARGET_TRIPLET COMPILATION_TOOLCHAIN_CONTAINER_NAME
+compilation_toolchain.required_variables := COMPILATION_TOOLCHAIN_CONTAINER_NAME \
+                                            COMPILATION_TOOLCHAIN_USER \
+                                            TARGET_TRIPLET
 
 $(foreach variable,$(compilation_toolchain.required_variables),$(if $(strip $($(variable))),,$(error $(variable) is undefined or empty)))
 
@@ -15,14 +17,11 @@ $(foreach variable,$(compilation_toolchain.required_variables),$(if $(strip $($(
 compilation_toolchain.directory      := $(patsubst %/,%,$(dir $(lastword $(MAKEFILE_LIST))))
 compilation_toolchain.image_name     := kfs-compilation-toolchain:$(TARGET_TRIPLET)
 compilation_toolchain.container_name := $(COMPILATION_TOOLCHAIN_CONTAINER_NAME)
+compilation_toolchain.user           := $(COMPILATION_TOOLCHAIN_USER)
 
 #* *************************************************************************** *#
 #* *                                 HELPERS                                 * *#
 #* *************************************************************************** *#
-
-define compilation_toolchain.user
-    $(shell docker info -f '{{.SecurityOptions}}' | grep -q rootless && echo 0:0 || echo $$(id -u):$$(id -g))
-endef
 
 # $(1): workdir, relative to the project root.
 define compilation_toolchain.run
@@ -45,7 +44,8 @@ compilation-toolchain.up: compilation-toolchain.build
 	docker container rm --force $(compilation_toolchain.container_name)
 	docker run --detach --rm --init \
 		--name $(compilation_toolchain.container_name) \
-		--user $(call compilation_toolchain.user) \
+		--user $(compilation_toolchain.user) \
+		--security-opt label=disable \
 		--volume $(CURDIR):/kfs \
 		$(compilation_toolchain.image_name) sleep infinity
 
