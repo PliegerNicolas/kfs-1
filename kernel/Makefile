@@ -29,9 +29,9 @@ ARTEFACT_NAME   := $(NAME).bin
 
 #* SOURCES (.c, .asm, ...) *#
 SOURCES_DIR_PATH    := sources
-SOURCES_FILE_NAMES  := kernel_boot.asm \
-                       kernel_halt.asm \
-                       kernel_main.c
+SOURCES_FILE_NAMES  := $(sort $(patsubst $(SOURCES_DIR_PATH)/%,%, \
+                       $(shell find $(SOURCES_DIR_PATH) -type f \
+                           \( -name '*.c' -o -name '*.asm' \))))
 
 define sources.files_in_directory
     $(foreach file,$(2),$(if $(filter $(1),$(dir $(file))),$(file)))

@@ -34,7 +34,7 @@ endef
 define create-iso
 	docker build \
 		--tag kfs-create-iso \
-		./docker/createIso
+		./docker/create-iso
 	docker run \
 		--rm \
 		--init \

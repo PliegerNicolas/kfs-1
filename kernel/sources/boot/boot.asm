@@ -7,7 +7,7 @@
 ;   - Must specify the CPU's final state instead of returning (interrupts disabled, halted...).
 ;   - Must specify the boot protocol: a specific file header (a magic number in the first bytes of the binary. Refer to selected bootloader specs).
 ;   - Must provide whatever the ABI of the compiler used for the kernel's non-ASM code expects.
-;   - Must export the entry symbol expected by the linker script (file: ../linker/i386-kernel.ld).
+;   - Must export the entry symbol expected by the linker script (file: ../../linker/i386-kernel.ld).
 ;
 ; Documentation:
 ;   - https://wiki.osdev.org/Bare_Bones
@@ -15,8 +15,8 @@
 bits 32
 
 ; External symbols to reference
-extern kernel_main                                              ; C entry point (sources/kernel_main.c).
-extern kernel_halt                                              ; Final CPU state, never returns (sources/halt.asm).
+extern kernel_main                                              ; C entry point (sources/kernel/kernel.c).
+extern kernel_halt                                              ; Final CPU state, never returns (sources/boot/halt.asm).
 
 ; Exported symbols (global)
 global kernel_init: function (kernel_init.end - kernel_init.start)
