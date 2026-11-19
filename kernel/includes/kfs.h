@@ -42,10 +42,10 @@
 /* *                                PROTOTYPES                               * */
 /* *************************************************************************** */
 
-/* boot.s */
+/* sources/boot/boot.asm */
 void    kernel_init(void) __attribute__((noreturn));
 
-/* halt.s */
+/* sources/boot/halt.asm */
 void    kernel_halt(void) __attribute__((noreturn));
 
 /* *************************************************************************** */

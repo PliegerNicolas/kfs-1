@@ -23,6 +23,20 @@ include docker/iso-toolchain/iso-toolchain.mk
 KERNEL_TOOLCHAIN_RUNNER := $(call compilation_toolchain.run,kernel)
 ISO_TOOLCHAIN_RUNNER    := $(call iso_toolchain.run,iso)
 
+define create-iso
+	docker build \
+		--tag kfs-create-iso \
+		./docker/create-iso
+	docker run \
+		--rm \
+		--init \
+		--user ${HOST_MAPPED_UID}:${HOST_MAPPED_GID} \
+		--volume ./iso:/kfs \
+		--volume ./kernel:/kernel:ro \
+		kfs-create-iso \
+		$(1)
+endef
+
 #* *************************************************************************** *#
 #* *                                  RULES                                  * *#
 #* *************************************************************************** *#
@@ -35,6 +49,10 @@ ISO_TOOLCHAIN_RUNNER    := $(call iso_toolchain.run,iso)
 all: compilation-toolchain.up iso-toolchain.up
 	@$(MAKE) -C kernel COMPILATION_TOOLCHAIN_RUNNER="$(KERNEL_TOOLCHAIN_RUNNER)"
 	@$(MAKE) -C iso ISO_TOOLCHAIN_RUNNER="$(ISO_TOOLCHAIN_RUNNER)"
+
+.PHONY: iso
+iso: all
+	$(call create-iso,all)
 
 .PHONY: clean
 clean: compilation-toolchain.down iso-toolchain.down

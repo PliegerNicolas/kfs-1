@@ -31,9 +31,9 @@ ARTEFACT_NAME       := $(NAME)
 
 #* SOURCES (.c, .s, ...) *#
 SOURCES_DIR_PATH    := sources
-SOURCES_FILE_NAMES  := boot.s \
-                       halt.s \
-                       main.c
+SOURCES_FILE_NAMES  := $(sort $(patsubst $(SOURCES_DIR_PATH)/%,%, \
+                       $(shell find $(SOURCES_DIR_PATH) -type f \
+                           \( -name '*.c' -o -name '*.asm' \))))
 
 define sources.files_in_directory
     $(foreach file,$(2),$(if $(filter $(1),$(dir $(file))),$(file)))
