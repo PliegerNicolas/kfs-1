@@ -42,10 +42,6 @@ all: compilation-toolchain.up iso-toolchain.up
 	@$(MAKE) -C kernel COMPILATION_TOOLCHAIN_RUNNER="$(KERNEL_TOOLCHAIN_RUNNER)"
 	@$(MAKE) -C iso ISO_TOOLCHAIN_RUNNER="$(ISO_TOOLCHAIN_RUNNER)"
 
-.PHONY: iso
-iso:
-	$(call compilation-toolchain,iso)
-
 .PHONY: clean
 clean: compilation-toolchain.down iso-toolchain.down
 	@$(MAKE) -C kernel $@

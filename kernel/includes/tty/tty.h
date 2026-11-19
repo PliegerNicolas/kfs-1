@@ -4,6 +4,8 @@
 # include <stddef.h>
 # include "drivers/vga_color.h"
 
+# define TTY_SCREEN_COUNT   4
+
 void            tty_init(void);
 void            tty_clear(void);
 
@@ -12,6 +14,9 @@ void            tty_set_fg(enum vga_color fg);
 void            tty_set_bg(enum vga_color bg);
 enum vga_color  tty_get_fg(void);
 enum vga_color  tty_get_bg(void);
+
+void            tty_switch_screen(size_t index);
+size_t          tty_get_screen(void);
 
 void            tty_putchar(char c);
 void            tty_write(const char *data, size_t size);
