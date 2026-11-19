@@ -3,15 +3,21 @@
 #* *************************************************************************** *#
 
 # Project
-NAME                := kfs-1
+NAME                                 := kfs-1
 
 # Docker: Compilation-toolchain
 COMPILATION_TOOLCHAIN_CONTAINER_NAME := $(NAME)-compilation-toolchain
-TARGET_TRIPLET      := i386-elf
+TARGET_TRIPLET                       := i386-elf
+# Rootful:  $(id -u):$(id -g)
+# Rootless: 0:0
+COMPILATION_TOOLCHAIN_USER           ?= $(shell id -u):$(shell id -g)
 
 # Docker: Iso-toolchain
-ISO_TOOLCHAIN_CONTAINER_NAME := $(NAME)-iso-toolchain
-GRUB_PLATFORM       := i386-pc
+ISO_TOOLCHAIN_CONTAINER_NAME         := $(NAME)-iso-toolchain
+GRUB_PLATFORM                        := i386-pc
+# Rootful:  $(id -u):$(id -g)
+# Rootless: 0:0
+ISO_TOOLCHAIN_USER                   ?= $(shell id -u):$(shell id -g)
 
 #* *************************************************************************** *#
 #* *                                  DOCKER                                 * *#
@@ -22,20 +28,6 @@ include docker/iso-toolchain/iso-toolchain.mk
 
 KERNEL_TOOLCHAIN_RUNNER := $(call compilation_toolchain.run,kernel)
 ISO_TOOLCHAIN_RUNNER    := $(call iso_toolchain.run,iso)
-
-define create-iso
-	docker build \
-		--tag kfs-create-iso \
-		./docker/create-iso
-	docker run \
-		--rm \
-		--init \
-		--user ${HOST_MAPPED_UID}:${HOST_MAPPED_GID} \
-		--volume ./iso:/kfs \
-		--volume ./kernel:/kernel:ro \
-		kfs-create-iso \
-		$(1)
-endef
 
 #* *************************************************************************** *#
 #* *                                  RULES                                  * *#
@@ -50,10 +42,6 @@ all: compilation-toolchain.up iso-toolchain.up
 	@$(MAKE) -C kernel COMPILATION_TOOLCHAIN_RUNNER="$(KERNEL_TOOLCHAIN_RUNNER)"
 	@$(MAKE) -C iso ISO_TOOLCHAIN_RUNNER="$(ISO_TOOLCHAIN_RUNNER)"
 
-.PHONY: iso
-iso: all
-	$(call create-iso,all)
-
 .PHONY: clean
 clean: compilation-toolchain.down iso-toolchain.down
 	@$(MAKE) -C kernel $@
@@ -66,8 +54,10 @@ fclean: compilation-toolchain.down iso-toolchain.down
 
 .PHONY: re
 re: fclean
-	@$(MAKE) all
+	@$(MAKE) -C kernel all
+	@$(MAKE) -C iso all
 
 .PHONY: purge
 purge: compilation-toolchain.purge iso-toolchain.purge
-	@$(MAKE) fclean
+	@$(MAKE) -C kernel fclean
+	@$(MAKE) -C iso fclean

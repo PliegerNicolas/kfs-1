@@ -3,51 +3,71 @@
 #* *************************************************************************** *#
 
 # Project
-NAME                := kfs-1
+NAME                 := kfs-1
 
 # Artefacts
-ARTEFACT_NAME       := $(NAME).bin
-ISO_NAME            := $(NAME).iso
+ARTEFACT_NAME        := $(NAME).iso
 
-# The kernel binary, built by kernel/Makefile, mounted read-only alongside this directory.
-KERNEL_BIN          := /kernel/$(ARTEFACT_NAME)
-
-# GRUB configuration (versioned)
-GRUB_CFG            := grub/grub.cfg
+# Inputs
+KERNEL_BIN           ?= ../kernel/$(NAME)
+GRUB_CFG             ?= grub/grub.cfg
 
 # Staging directory: its content becomes the root of the ISO.
-STAGING_DIR         := staging
-STAGING_BOOT_DIR    := $(STAGING_DIR)/boot
-STAGING_GRUB_DIR    := $(STAGING_BOOT_DIR)/grub
+STAGING_DIR          := staging
+STAGING_BOOT_DIR     := $(STAGING_DIR)/boot
+STAGING_GRUB_DIR     := $(STAGING_BOOT_DIR)/grub
 
-# Extra options for grub-mkrescue (e.g. to reduce the ISO size).
-GRUB_MKRESCUE_FLAGS :=
+# Staged files: their paths must match grub/grub.cfg.
+STAGED_KERNEL_BIN    := $(STAGING_BOOT_DIR)/$(NAME).bin
+STAGED_GRUB_CFG      := $(STAGING_GRUB_DIR)/grub.cfg
+
+# Toolchain
+ISO_TOOLCHAIN_RUNNER ?=
+
+# ISO tools
+GRUB_MKRESCUE        := $(ISO_TOOLCHAIN_RUNNER) grub-mkrescue
+GRUB_MKRESCUE_FLAGS  ?=
+
+#* *************************************************************************** *#
+#* *                                  FILES                                  * *#
+#* *************************************************************************** *#
+
+#* *************************************************************************** *#
+#* *                                  UTILS                                  * *#
+#* *************************************************************************** *#
+
+include ../mk/ansi-codes.mk
+include ../mk/messages.mk
 
 #* *************************************************************************** *#
 #* *                                  RULES                                  * *#
 #* *************************************************************************** *#
 
 .PHONY: all
-all: $(ISO_NAME)
+all: $(ARTEFACT_NAME)
 
-$(ISO_NAME): $(STAGING_BOOT_DIR)/$(ARTEFACT_NAME) $(STAGING_GRUB_DIR)/grub.cfg
-	grub-mkrescue $(GRUB_MKRESCUE_FLAGS) -o $@ $(STAGING_DIR)
+$(ARTEFACT_NAME): $(STAGED_KERNEL_BIN) $(STAGED_GRUB_CFG)
+	@$(call messages.packaging,$@)
+	@$(GRUB_MKRESCUE) $(GRUB_MKRESCUE_FLAGS) -o $@ $(STAGING_DIR)
+	@$(call messages.success)
 
-$(STAGING_BOOT_DIR)/$(ARTEFACT_NAME): $(KERNEL_BIN)
+$(STAGED_KERNEL_BIN): $(KERNEL_BIN)
 	mkdir -p $(@D)
 	cp $< $@
 
-$(STAGING_GRUB_DIR)/grub.cfg: $(GRUB_CFG)
+$(STAGED_GRUB_CFG): $(GRUB_CFG)
 	mkdir -p $(@D)
 	cp $< $@
 
 .PHONY: clean
 clean:
-	rm -rf $(STAGING_DIR)
+	@$(call messages.clean)
+	@rm -rf $(STAGING_DIR)
 
 .PHONY: fclean
-fclean: clean
-	rm -f $(ISO_NAME)
+fclean:
+	@$(call messages.fclean)
+	@rm -f $(ARTEFACT_NAME)
 
 .PHONY: re
 re: fclean

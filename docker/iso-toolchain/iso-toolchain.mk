@@ -4,7 +4,9 @@
 #* *                               REQUIREMENTS                              * *#
 #* *************************************************************************** *#
 
-iso_toolchain.required_variables := GRUB_PLATFORM ISO_TOOLCHAIN_CONTAINER_NAME
+iso_toolchain.required_variables := ISO_TOOLCHAIN_CONTAINER_NAME \
+                                    ISO_TOOLCHAIN_USER \
+                                    GRUB_PLATFORM
 
 $(foreach variable,$(iso_toolchain.required_variables),$(if $(strip $($(variable))),,$(error $(variable) is undefined or empty)))
 
@@ -15,14 +17,11 @@ $(foreach variable,$(iso_toolchain.required_variables),$(if $(strip $($(variable
 iso_toolchain.directory      := $(patsubst %/,%,$(dir $(lastword $(MAKEFILE_LIST))))
 iso_toolchain.image_name     := kfs-iso-toolchain:$(GRUB_PLATFORM)
 iso_toolchain.container_name := $(ISO_TOOLCHAIN_CONTAINER_NAME)
+iso_toolchain.user           := $(ISO_TOOLCHAIN_USER)
 
 #* *************************************************************************** *#
 #* *                                 HELPERS                                 * *#
 #* *************************************************************************** *#
-
-define iso_toolchain.user
-    $(shell docker info -f '{{.SecurityOptions}}' | grep -q rootless && echo 0:0 || echo $$(id -u):$$(id -g))
-endef
 
 # $(1): workdir, relative to the project root.
 define iso_toolchain.run
@@ -45,7 +44,8 @@ iso-toolchain.up: iso-toolchain.build
 	docker container rm --force $(iso_toolchain.container_name)
 	docker run --detach --rm --init \
 		--name $(iso_toolchain.container_name) \
-		--user $(call iso_toolchain.user) \
+		--user $(iso_toolchain.user) \
+		--security-opt label=disable \
 		--volume $(CURDIR):/kfs \
 		$(iso_toolchain.image_name) sleep infinity
 

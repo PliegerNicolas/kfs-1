@@ -66,7 +66,8 @@ RUN --mount=type=cache,target=/var/lib/apt/lists,sharing=locked \
         libisl-dev \
         libmpc-dev \
         libmpfr-dev \
-        texinfo
+        texinfo \
+        xz-utils
 
 # 2. Define stage dependent arguments and environment variables
 
@@ -81,12 +82,17 @@ ARG PREFIX="/opt/cross"
 
 # 3. Fetch sources.
 
-ADD --checksum=sha256:${BINUTILS_SHA_256} --unpack=true \
+ADD --checksum=sha256:${BINUTILS_SHA_256} \
     https://ftpmirror.gnu.org/gnu/binutils/binutils-${BINUTILS_VERSION}.tar.xz \
     ${BUILD_DIR}/
-ADD --checksum=sha256:${GCC_SHA_256} --unpack=true \
+RUN tar --extract --xz --file=${BUILD_DIR}/binutils-${BINUTILS_VERSION}.tar.xz --directory=${BUILD_DIR} \
+    && rm ${BUILD_DIR}/binutils-${BINUTILS_VERSION}.tar.xz
+
+ADD --checksum=sha256:${GCC_SHA_256} \
     https://ftpmirror.gnu.org/gnu/gcc/gcc-${GCC_VERSION}/gcc-${GCC_VERSION}.tar.xz \
     ${BUILD_DIR}/
+RUN tar --extract --xz --file=${BUILD_DIR}/gcc-${GCC_VERSION}.tar.xz --directory=${BUILD_DIR} \
+    && rm ${BUILD_DIR}/gcc-${GCC_VERSION}.tar.xz
 
 # 4. Compile the target programs.
 
