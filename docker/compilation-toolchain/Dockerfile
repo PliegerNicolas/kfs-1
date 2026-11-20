@@ -143,7 +143,6 @@ FROM debian:${DEBIAN_VERSION} AS run
 RUN --mount=type=cache,target=/var/lib/apt/lists,sharing=locked \
     apt-get update \
     && apt-get install --yes --no-install-recommends \
-        grub-pc-bin \
         libgmp10 \
         libisl23 \
         libmpc3 \

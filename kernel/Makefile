@@ -25,9 +25,6 @@ LD_FLAGS            := -T ./linker/i386-kernel.ld
 # Artefact
 ARTEFACT_NAME       := $(NAME)
 
-# ISO
-ISO_NAME        := $(NAME).iso
-ISODIR_PATH     := iso
 
 #* *************************************************************************** *#
 #* *                                  FILES                                  * *#
@@ -108,8 +105,6 @@ fclean:
 	@$(call messages.fclean)
 	@rm -rf $(OBJECTS_DIR_PATH)
 	@rm -f $(ARTEFACT_NAME)
-	@rm -f $(ISODIR_PATH)/boot/$(ARTEFACT_NAME)
-	@rm -f $(ISO_NAME)
 
 .PHONY: re
 re: fclean
