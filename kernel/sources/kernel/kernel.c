@@ -13,6 +13,14 @@
 #error "Wrong target: the kernel must be compiled for i386."
 #endif
 
+/* One text color per screen, to tell them apart. */
+static const enum vga_color g_screen_colors[TTY_SCREEN_COUNT] = {
+    VGA_COLOR_LIGHT_GREY,
+    VGA_COLOR_LIGHT_GREEN,
+    VGA_COLOR_LIGHT_CYAN,
+    VGA_COLOR_LIGHT_MAGENTA,
+};
+
 /* Block until a key is pressed. */
 static void wait_key(void)
 {
@@ -60,11 +68,23 @@ void    kernel_main(void)
     printk("pointer : %p\n", (void *)0xB8000);
     wait_key();
 
-    /* Page 4: keyboard, cursor and scroll. */
-    new_page("Keyboard (press Enter many times to scroll)");
+    /* Page 4: keyboard, cursor, scroll and multiple screens. */
+    for (size_t i = 1; i < TTY_SCREEN_COUNT; i++) {
+        tty_switch_screen(i);
+        tty_set_fg(g_screen_colors[i]);
+        printk("Screen %u\n\n> ", (unsigned int)(i + 1));
+    }
+    tty_switch_screen(0);
+    new_page("Keyboard - F1 to F4: switch screen, Enter: scroll");
     printk("> ");
+
     for (;;) {
-        if (keyboard_poll(&event) && event.pressed && event.ascii != '\0')
+        if (!keyboard_poll(&event) || !event.pressed)
+            continue;
+        if (!event.extended
+            && event.scancode >= KEY_SC_F1 && event.scancode <= KEY_SC_F4)
+            tty_switch_screen(event.scancode - KEY_SC_F1);
+        else if (event.ascii != '\0')
             tty_putchar(event.ascii);
     }
 }

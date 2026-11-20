@@ -4,6 +4,12 @@
 # include <stdbool.h>
 # include <stdint.h>
 
+/* Scancodes (set 1) of the function keys F1 to F4. */
+# define KEY_SC_F1  0x3B
+# define KEY_SC_F2  0x3C
+# define KEY_SC_F3  0x3D
+# define KEY_SC_F4  0x3E
+
 /* Modifier flags (can be combined with |). */
 enum key_modifier {
     KEY_MOD_SHIFT = 1 << 0,
@@ -11,6 +17,8 @@ enum key_modifier {
     KEY_MOD_ALT = 1 << 2,
     KEY_MOD_CAPS_LOCK = 1 << 3,
 };
+
+
 
 /* One key press or release. */
 struct key_event {

@@ -2,152 +2,174 @@
 #include "drivers/vga.h"
 #include "lib/string.h"
 
-#define TTY_DEFAULT_FG  VGA_COLOR_LIGHT_GREY
-#define TTY_DEFAULT_BG  VGA_COLOR_BLACK
-
-#define TTY_TAB_WIDTH   4
-
+#define TTY_DEFAULT_FG      VGA_COLOR_LIGHT_GREY
+#define TTY_DEFAULT_BG      VGA_COLOR_BLACK
 #define TTY_CURSOR_START    14
 #define TTY_CURSOR_END      15
+#define TTY_TAB_WIDTH       4
 
-static size_t   tty_row;
-static size_t   tty_column;
-static uint8_t  tty_color;
+/* Everything that belongs to one screen. */
+struct tty_screen {
+    uint16_t    buffer[VGA_HEIGHT][VGA_WIDTH];  /* Copy of the screen in RAM. */
+    size_t      row;
+    size_t      column;
+    uint8_t     color;
+};
 
-/* Copy of the screen in RAM: tty_buffer[line][column]. */
-static uint16_t tty_buffer[VGA_HEIGHT][VGA_WIDTH];
+static struct tty_screen    g_screens[TTY_SCREEN_COUNT];
+static size_t               g_active;
+static struct tty_screen    *g_tty = &g_screens[0];  /* The active screen. */
 
 /* ************************************************************************** */
 /*                              Internal helpers                              */
 /* ************************************************************************** */
 
-/* Write one cell both in the RAM copy and on screen. */
 static void tty_put_cell(size_t x, size_t y, uint16_t cell)
 {
-    tty_buffer[y][x] = cell;
+    g_tty->buffer[y][x] = cell;
     vga_put_cell_at(x, y, cell);
 }
 
-/* Redraw the whole screen from the RAM copy. */
 static void tty_redraw(void)
 {
     for (size_t y = 0; y < VGA_HEIGHT; y++) {
         for (size_t x = 0; x < VGA_WIDTH; x++)
-            vga_put_cell_at(x, y, tty_buffer[y][x]);
+            vga_put_cell_at(x, y, g_tty->buffer[y][x]);
     }
 }
 
-/* Fill one line of the RAM copy with spaces in the current color. */
-static void tty_clear_line(size_t y)
+static void tty_update_cursor(void)
 {
-    const uint16_t  blank = vga_entry(' ', tty_color);
-
-    for (size_t x = 0; x < VGA_WIDTH; x++)
-        tty_buffer[y][x] = blank;
+    vga_cursor_move(g_tty->column, g_tty->row);
 }
 
-/* Move every line up by one, clear the last one, then redraw. */
+static void tty_clear_line(size_t y)
+{
+    const uint16_t  blank = vga_entry(' ', g_tty->color);
+
+    for (size_t x = 0; x < VGA_WIDTH; x++)
+        g_tty->buffer[y][x] = blank;
+}
+
 static void tty_scroll(void)
 {
-    kmemmove(tty_buffer[0], tty_buffer[1],
-        (VGA_HEIGHT - 1) * sizeof(tty_buffer[0]));
+    kmemmove(g_tty->buffer[0], g_tty->buffer[1],
+        (VGA_HEIGHT - 1) * sizeof(g_tty->buffer[0]));
     tty_clear_line(VGA_HEIGHT - 1);
     tty_redraw();
 }
 
-/* Move to the beginning of the next line. */
 static void tty_newline(void)
 {
-    tty_column = 0;
-    if (tty_row + 1 < VGA_HEIGHT)
-        tty_row++;
+    g_tty->column = 0;
+    if (g_tty->row + 1 < VGA_HEIGHT)
+        g_tty->row++;
     else
         tty_scroll();
+}
+
+static void tty_backspace(void)
+{
+    if (g_tty->column > 0)
+        g_tty->column--;
+    else if (g_tty->row > 0) {
+        g_tty->row--;
+        g_tty->column = VGA_WIDTH - 1;
+    } else
+        return;
+    tty_put_cell(g_tty->column, g_tty->row, vga_entry(' ', g_tty->color));
+}
+
+static void tty_put_printable(char c)
+{
+    tty_put_cell(g_tty->column, g_tty->row, vga_entry(c, g_tty->color));
+    if (++g_tty->column == VGA_WIDTH)
+        tty_newline();
 }
 
 /* ************************************************************************** */
 /*                               Initialisation                               */
 /* ************************************************************************** */
 
-/* Initialise the TTY. */
 void    tty_init(void)
 {
-    tty_set_color(TTY_DEFAULT_FG, TTY_DEFAULT_BG);
     vga_cursor_enable(TTY_CURSOR_START, TTY_CURSOR_END);
-    tty_clear();
+    for (size_t i = 0; i < TTY_SCREEN_COUNT; i++) {
+        g_tty = &g_screens[i];
+        tty_set_color(TTY_DEFAULT_FG, TTY_DEFAULT_BG);
+        for (size_t y = 0; y < VGA_HEIGHT; y++)
+            tty_clear_line(y);
+        g_tty->row = 0;
+        g_tty->column = 0;
+    }
+    g_active = 0;
+    g_tty = &g_screens[0];
+    tty_redraw();
+    tty_update_cursor();
 }
 
-/* Clear the TTY. */
 void    tty_clear(void)
 {
     for (size_t y = 0; y < VGA_HEIGHT; y++)
         tty_clear_line(y);
     tty_redraw();
-    tty_row = 0;
-    tty_column = 0;
+    g_tty->row = 0;
+    g_tty->column = 0;
+    tty_update_cursor();
+}
+
+/* ************************************************************************** */
+/*                                  Screens                                   */
+/* ************************************************************************** */
+
+void    tty_switch_screen(size_t index)
+{
+    if (index >= TTY_SCREEN_COUNT || index == g_active)
+        return;
+    g_active = index;
+    g_tty = &g_screens[index];
+    tty_redraw();
+    tty_update_cursor();
+}
+
+size_t  tty_get_screen(void)
+{
+    return g_active;
 }
 
 /* ************************************************************************** */
 /*                                   Colors                                   */
 /* ************************************************************************** */
 
-/* Set the color of the TTY. */
 void    tty_set_color(enum vga_color fg, enum vga_color bg)
 {
-    tty_color = vga_entry_color(fg, bg);
+    g_tty->color = vga_entry_color(fg, bg);
 }
 
-/* Set the foreground color of the TTY. */
 void    tty_set_fg(enum vga_color fg)
 {
     tty_set_color(fg, tty_get_bg());
 }
 
-/* Set the background color of the TTY. */
 void    tty_set_bg(enum vga_color bg)
 {
     tty_set_color(tty_get_fg(), bg);
 }
 
-/* Get the foreground color of the TTY. */
 enum vga_color  tty_get_fg(void)
 {
-    return (enum vga_color)(tty_color & 0x0F);
+    return (enum vga_color)(g_tty->color & 0x0F);
 }
 
-/* Get the background color of the TTY. */
 enum vga_color  tty_get_bg(void)
 {
-    return (enum vga_color)((tty_color >> 4) & 0x0F);
+    return (enum vga_color)((g_tty->color >> 4) & 0x0F);
 }
 
 /* ************************************************************************** */
 /*                                   Output                                   */
 /* ************************************************************************** */
 
-
-/* Erase the previous character, possibly on the previous line. */
-static void tty_backspace(void)
-{
-    if (tty_column > 0)
-        tty_column--;
-    else if (tty_row > 0) {
-        tty_row--;
-        tty_column = VGA_WIDTH - 1;
-    } else
-        return;
-    tty_put_cell(tty_column, tty_row, vga_entry(' ', tty_color));
-}
-
-/* Put a printable character on the TTY. */
-static void tty_put_printable(char c)
-{
-    tty_put_cell(tty_column, tty_row, vga_entry(c, tty_color));
-    if (++tty_column == VGA_WIDTH)
-        tty_newline();
-}
-
-/* Write a single character to the TTY. */
 void    tty_putchar(char c)
 {
     if (c == '\n')
@@ -157,22 +179,18 @@ void    tty_putchar(char c)
     else if (c == '\t') {
         do
             tty_put_printable(' ');
-        while (tty_column % TTY_TAB_WIDTH != 0);
+        while (g_tty->column % TTY_TAB_WIDTH != 0);
     } else
         tty_put_printable(c);
-    vga_cursor_move(tty_column, tty_row);
+    tty_update_cursor();
 }
 
-
-
-/* Write a string to the TTY. */
 void    tty_write(const char *data, size_t size)
 {
     for (size_t i = 0; i < size; i++)
         tty_putchar(data[i]);
 }
 
-/* Write a string to the TTY. */
 void    tty_writestring(const char *data)
 {
     tty_write(data, kstrlen(data));
