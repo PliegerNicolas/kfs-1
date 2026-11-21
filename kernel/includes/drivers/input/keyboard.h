@@ -1,5 +1,5 @@
-#ifndef DRIVERS_KEYBOARD_H
-# define DRIVERS_KEYBOARD_H
+#ifndef DRIVERS_INPUT_KEYBOARD_H
+# define DRIVERS_INPUT_KEYBOARD_H
 
 # include <stdbool.h>
 # include <stdint.h>
@@ -32,4 +32,4 @@ struct key_event {
 /* Non-blocking: returns true and fills event if a key event is available. */
 bool    keyboard_poll(struct key_event *event);
 
-#endif /* DRIVERS_KEYBOARD_H */
+#endif /* DRIVERS_INPUT_KEYBOARD_H */

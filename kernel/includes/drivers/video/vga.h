@@ -1,9 +1,9 @@
-#ifndef DRIVERS_VGA_H
-# define DRIVERS_VGA_H
+#ifndef DRIVERS_VIDEO_VGA_H
+# define DRIVERS_VIDEO_VGA_H
 
 # include <stddef.h>
 # include <stdint.h>
-# include "drivers/vga_color.h"
+# include "drivers/video/vga_color.h"
 
 # define VGA_WIDTH  80
 # define VGA_HEIGHT 25
@@ -19,4 +19,4 @@ void        vga_cursor_enable(uint8_t start, uint8_t end);
 void        vga_cursor_disable(void);
 void        vga_cursor_move(size_t x, size_t y);
 
-#endif /* DRIVERS_VGA_H */
+#endif /* DRIVERS_VIDEO_VGA_H */

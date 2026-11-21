@@ -1,8 +1,8 @@
-#ifndef TTY_TTY_H
-# define TTY_TTY_H
+#ifndef DRIVERS_TTY_TTY_H
+# define DRIVERS_TTY_TTY_H
 
 # include <stddef.h>
-# include "drivers/vga_color.h"
+# include "drivers/video/vga_color.h"
 
 # define TTY_SCREEN_COUNT   4
 
@@ -22,4 +22,4 @@ void            tty_putchar(char c);
 void            tty_write(const char *data, size_t size);
 void            tty_writestring(const char *data);
 
-#endif /* TTY_TTY_H */
+#endif /* DRIVERS_TTY_TTY_H */

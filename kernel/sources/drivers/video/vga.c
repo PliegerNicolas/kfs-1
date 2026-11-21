@@ -1,4 +1,4 @@
-#include "drivers/vga.h"
+#include "drivers/video/vga.h"
 #include "arch/i386/io.h"
 
 #define VGA_MEMORY              0xB8000

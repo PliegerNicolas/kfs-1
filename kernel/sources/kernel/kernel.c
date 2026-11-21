@@ -1,7 +1,7 @@
 #include "kfs.h"
 #include "kernel/printk.h"
-#include "tty/tty.h"
-#include "drivers/keyboard.h"
+#include "drivers/tty/tty.h"
+#include "drivers/input/keyboard.h"
 
 /* A cross-compiler targeting no OS does not define __linux__. */
 #if defined(__linux__)

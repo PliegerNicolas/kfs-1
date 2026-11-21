@@ -35,10 +35,10 @@ SOURCES_FILE_NAMES  := arch/i386/runtime/boot.s \
 					   arch/i386/runtime/halt.s \
 					   kernel/kernel.c \
 					   kernel/printk.c \
-					   drivers/vga.c \
-					   drivers/keyboard.c \
-					   lib/string.c \
-					   tty/tty.c
+					   drivers/video/vga.c \
+					   drivers/input/keyboard.c \
+					   drivers/tty/tty.c \
+					   lib/string.c
 
 
 

@@ -1,5 +1,5 @@
-#ifndef DRIVERS_VGA_COLOR_H
-# define DRIVERS_VGA_COLOR_H
+#ifndef DRIVERS_VIDEO_VGA_COLOR_H
+# define DRIVERS_VIDEO_VGA_COLOR_H
 
 /* The 16 colors of VGA text mode (4 bits each). */
 enum vga_color {
@@ -21,4 +21,4 @@ enum vga_color {
     VGA_COLOR_WHITE = 15,
 };
 
-#endif /* DRIVERS_VGA_COLOR_H */
+#endif /* DRIVERS_VIDEO_VGA_COLOR_H */

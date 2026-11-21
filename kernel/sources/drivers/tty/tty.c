@@ -1,5 +1,5 @@
-#include "tty/tty.h"
-#include "drivers/vga.h"
+#include "drivers/tty/tty.h"
+#include "drivers/video/vga.h"
 #include "lib/string.h"
 
 #define TTY_DEFAULT_FG      VGA_COLOR_LIGHT_GREY

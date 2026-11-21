@@ -1,4 +1,4 @@
-#include "drivers/keyboard.h"
+#include "drivers/input/keyboard.h"
 #include "arch/i386/io.h"
 
 #define PS2_DATA_PORT               0x60

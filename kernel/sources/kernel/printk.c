@@ -3,7 +3,7 @@
 
 #include "kernel/printk.h"
 #include "lib/string.h"
-#include "tty/tty.h"
+#include "drivers/tty/tty.h"
 
 static const char   g_digits_lower[] = "0123456789abcdef";
 static const char   g_digits_upper[] = "0123456789ABCDEF";
