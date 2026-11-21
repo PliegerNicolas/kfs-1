@@ -7,7 +7,7 @@
 #   - Must specify the CPU's final state instead of returning (interrupts disabled, halted...).
 #   - Must specify the boot protocol: a specific file header (a magic number in the first bytes of the binary. Refer to selected bootloader specs).
 #   - Must provide whatever the ABI of the compiler used for the kernel's non-ASM code expects.
-#   - Must export the entry symbol expected by the linker script (file: ../linker/i386-kernel.ld).
+#   - Must export the entry symbol expected by the linker script (file: ../linker/kernel.ld).
 #
 # Documentation:
 #   - https://wiki.osdev.org/Bare_Bones
@@ -15,12 +15,16 @@
     .intel_syntax noprefix                                          # Use Intel syntax.
     .code32                                                         # Encode instructions for 32-bit protected mode.
 
-# Includes
-    .include "kfs.inc"
+# Macros
+    .macro FUNCTION name                                            # Declare \name as a global function symbol with a size.
+        .global \name
+        .type \name, @function
+        .size \name, \name\().end - \name
+    .endm
 
 # External symbols to reference
-    .extern kernel_main                                             # C entry point (sources/main.c).
-    .extern kernel_halt                                             # Final CPU state, never returns (sources/halt.s).
+    .extern kernel_main                                             # C entry point (sources/kernel/kernel.c).
+    .extern kernel_halt                                             # Final CPU state, never returns (sources/arch/i386/runtime/halt.s).
 
 # Constants
     .set STACK_SIZE,         16 * 1024                              # 16 KiB. As specified by the documentation (cf. osdev).

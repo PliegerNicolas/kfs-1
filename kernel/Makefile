@@ -20,7 +20,7 @@ AS                  := $(COMPILATION_TOOLCHAIN_RUNNER) as
 ASFLAGS             := --32
 
 # Linkage
-LD_FLAGS            := -T ./linker/i386-kernel.ld
+LD_FLAGS            := -T sources/arch/i386/linker/kernel.ld
 
 # Artefact
 ARTEFACT_NAME       := $(NAME)
@@ -31,8 +31,8 @@ ARTEFACT_NAME       := $(NAME)
 
 #* SOURCES (.c, .s, ...) *#
 SOURCES_DIR_PATH    := sources
-SOURCES_FILE_NAMES  := boot/boot.s \
-					   boot/halt.s \
+SOURCES_FILE_NAMES  := arch/i386/runtime/boot.s \
+					   arch/i386/runtime/halt.s \
 					   kernel/kernel.c \
 					   kernel/printk.c \
 					   drivers/vga.c \

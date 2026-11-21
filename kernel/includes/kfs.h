@@ -14,6 +14,7 @@
 /* *************************************************************************** */
 
 /* Project headers */
+#include "arch/i386/runtime.h"
 
 /* Freestanding headers */
 #include <stddef.h>
@@ -41,12 +42,6 @@
 /* *************************************************************************** */
 /* *                                PROTOTYPES                               * */
 /* *************************************************************************** */
-
-/* sources/boot/boot.asm */
-void    kernel_init(void) __attribute__((noreturn));
-
-/* sources/boot/halt.asm */
-void    kernel_halt(void) __attribute__((noreturn));
 
 /* *************************************************************************** */
 /* *                             INLINE FUNCTIONS                            * */

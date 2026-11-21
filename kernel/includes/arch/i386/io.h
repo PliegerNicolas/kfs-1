@@ -1,5 +1,5 @@
-#ifndef ARCH_IO_H
-# define ARCH_IO_H
+#ifndef ARCH_I386_IO_H
+# define ARCH_I386_IO_H
 
 # include <stdint.h>
 
@@ -18,4 +18,4 @@ static inline uint8_t   inb(uint16_t port)
     return value;
 }
 
-#endif /* ARCH_IO_H */
+#endif /* ARCH_I386_IO_H */

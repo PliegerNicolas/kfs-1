@@ -1,5 +1,5 @@
 #include "drivers/keyboard.h"
-#include "arch/io.h"
+#include "arch/i386/io.h"
 
 #define PS2_DATA_PORT               0x60
 #define PS2_STATUS_PORT             0x64

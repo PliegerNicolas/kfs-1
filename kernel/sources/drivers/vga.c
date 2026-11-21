@@ -1,5 +1,5 @@
 #include "drivers/vga.h"
-#include "arch/io.h"
+#include "arch/i386/io.h"
 
 #define VGA_MEMORY              0xB8000
 
