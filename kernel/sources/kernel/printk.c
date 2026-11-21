@@ -1,9 +1,15 @@
-#include <stdbool.h>
-#include <stdint.h>
+/* *************************************************************************** */
+/* *                                 INCLUDES                                * */
+/* *************************************************************************** */
 
+/* Project headers */
 #include "kernel/printk.h"
 #include "lib.h"
-#include "drivers/tty/tty.h"
+#include "drivers/tty.h"
+
+/* Freestanding headers */
+#include <stdbool.h>
+#include <stdint.h>
 
 /* *************************************************************************** */
 /* *                             GLOBAL VARIABLES                            * */
@@ -80,7 +86,7 @@ static int  print_pointer(const void *ptr)
     return count + print_unsigned((unsigned int)(uintptr_t)ptr, 16, false, 8);
 }
 
-/* * ============================== EXTERNAL =============================== * */
+/* * =============================== EXTERN ================================ * */
 
 /* Print a formatted string to the console. */
 int vprintk(const char *fmt, va_list ap)

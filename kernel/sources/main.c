@@ -1,17 +1,14 @@
+/* *************************************************************************** */
+/* *                                 INCLUDES                                * */
+/* *************************************************************************** */
+
+/* Project headers */
 #include "kfs.h"
 #include "kernel/printk.h"
-#include "drivers/tty/tty.h"
-#include "drivers/input/keyboard.h"
+#include "drivers/tty.h"
+#include "drivers/input.h"
 
-/* A cross-compiler targeting no OS does not define __linux__. */
-#if defined(__linux__)
-#error "Wrong toolchain: use the i386-elf cross-compiler."
-#endif
-
-/* The kernel only supports 32-bit x86. */
-#if !defined(__i386__)
-#error "Wrong target: the kernel must be compiled for i386."
-#endif
+/* Freestanding headers */
 
 /* *************************************************************************** */
 /* *                             GLOBAL VARIABLES                            * */
@@ -53,7 +50,7 @@ static void new_page(const char *title)
     tty_set_fg(VGA_COLOR_LIGHT_GREY);
 }
 
-/* * ============================== EXTERNAL =============================== * */
+/* * =============================== EXTERN ================================ * */
 
 void    kernel_main(void)
 {

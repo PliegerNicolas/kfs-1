@@ -1,5 +1,5 @@
-#ifndef DRIVERS_VIDEO_VGA_H
-# define DRIVERS_VIDEO_VGA_H
+#ifndef DRIVERS_INPUT_H
+# define DRIVERS_INPUT_H
 
 /* *************************************************************************** */
 /* *                              FEATURE MACROS                             * */
@@ -14,18 +14,20 @@
 /* *************************************************************************** */
 
 /* Project headers */
-#include "drivers/video/vga_color.h"
 
 /* Freestanding headers */
-#include <stddef.h>
+#include <stdbool.h>
 #include <stdint.h>
 
 /* *************************************************************************** */
 /* *                              PROJECT MACROS                             * */
 /* *************************************************************************** */
 
-# define VGA_WIDTH  80
-# define VGA_HEIGHT 25
+/* Scancodes (set 1) of the function keys F1 to F4. */
+# define KEY_SC_F1  0x3B
+# define KEY_SC_F2  0x3C
+# define KEY_SC_F3  0x3D
+# define KEY_SC_F4  0x3E
 
 /* *************************************************************************** */
 /* *                                  MODELS                                 * */
@@ -33,9 +35,26 @@
 
 /* * ================================ ENUMS ================================ * */
 
+/* Modifier flags (can be combined with |). */
+enum key_modifier {
+    KEY_MOD_SHIFT = 1 << 0,
+    KEY_MOD_CTRL = 1 << 1,
+    KEY_MOD_ALT = 1 << 2,
+    KEY_MOD_CAPS_LOCK = 1 << 3,
+};
+
 /* * ============================== TYPEDEFS =============================== * */
 
 /* * ========================== STRUCTS & UNIONS =========================== * */
+
+/* One key press or release. */
+struct key_event {
+    uint8_t scancode;   /* Make code, without the release bit. */
+    bool    extended;   /* True if the key was preceded by 0xE0. */
+    bool    pressed;    /* True on press, false on release. */
+    char    ascii;      /* Character produced, or '\0' if none. */
+    uint8_t modifiers;  /* KEY_MOD_* flags active during the event. */
+};
 
 /* *************************************************************************** */
 /* *                        GLOBAL VARIABLES (EXTERN)                        * */
@@ -45,19 +64,11 @@
 /* *                                PROTOTYPES                               * */
 /* *************************************************************************** */
 
-/* Cells */
-uint8_t     vga_entry_color(enum vga_color fg, enum vga_color bg);
-uint16_t    vga_entry(unsigned char uc, uint8_t color);
-void        vga_put_cell_at(size_t x, size_t y, uint16_t cell);
-void        vga_put_entry_at(size_t x, size_t y, char c, uint8_t color);
-
-/* Hardware cursor */
-void        vga_cursor_enable(uint8_t start, uint8_t end);
-void        vga_cursor_disable(void);
-void        vga_cursor_move(size_t x, size_t y);
+/* Non-blocking: returns true and fills event if a key event is available. */
+bool    keyboard_poll(struct key_event *event);
 
 /* *************************************************************************** */
 /* *                             INLINE FUNCTIONS                            * */
 /* *************************************************************************** */
 
-#endif /* DRIVERS_VIDEO_VGA_H */
+#endif /* DRIVERS_INPUT_H */
