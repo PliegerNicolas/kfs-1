@@ -38,7 +38,12 @@ SOURCES_FILE_NAMES  := arch/i386/runtime/boot.s \
 					   drivers/video/vga.c \
 					   drivers/input/keyboard.c \
 					   drivers/tty/tty.c \
-					   lib/string.c
+					   lib/memcmp.c \
+					   lib/memcpy.c \
+					   lib/memmove.c \
+					   lib/memset.c \
+					   lib/strlen.c \
+					   lib/strnlen.c
 
 
 

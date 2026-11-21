@@ -1,6 +1,6 @@
 #include "drivers/tty/tty.h"
 #include "drivers/video/vga.h"
-#include "lib/string.h"
+#include "lib.h"
 
 #define TTY_DEFAULT_FG      VGA_COLOR_LIGHT_GREY
 #define TTY_DEFAULT_BG      VGA_COLOR_BLACK
@@ -53,7 +53,7 @@ static void tty_clear_line(size_t y)
 
 static void tty_scroll(void)
 {
-    kmemmove(g_tty->buffer[0], g_tty->buffer[1],
+    memmove(g_tty->buffer[0], g_tty->buffer[1],
         (VGA_HEIGHT - 1) * sizeof(g_tty->buffer[0]));
     tty_clear_line(VGA_HEIGHT - 1);
     tty_redraw();
@@ -193,5 +193,5 @@ void    tty_write(const char *data, size_t size)
 
 void    tty_writestring(const char *data)
 {
-    tty_write(data, kstrlen(data));
+    tty_write(data, strlen(data));
 }

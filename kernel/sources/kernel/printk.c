@@ -2,7 +2,7 @@
 #include <stdint.h>
 
 #include "kernel/printk.h"
-#include "lib/string.h"
+#include "lib.h"
 #include "drivers/tty/tty.h"
 
 static const char   g_digits_lower[] = "0123456789abcdef";
@@ -26,7 +26,7 @@ static int  print_string(const char *str)
 
     if (str == NULL)
         str = "(null)";
-    len = kstrlen(str);
+    len = strlen(str);
     tty_write(str, len);
     return (int)len;
 }
