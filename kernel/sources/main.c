@@ -13,6 +13,12 @@
 #error "Wrong target: the kernel must be compiled for i386."
 #endif
 
+/* *************************************************************************** */
+/* *                             GLOBAL VARIABLES                            * */
+/* *************************************************************************** */
+
+/* * =============================== STATIC ================================ * */
+
 /* One text color per screen, to tell them apart. */
 static const enum vga_color g_screen_colors[TTY_SCREEN_COUNT] = {
     VGA_COLOR_LIGHT_GREY,
@@ -20,6 +26,12 @@ static const enum vga_color g_screen_colors[TTY_SCREEN_COUNT] = {
     VGA_COLOR_LIGHT_CYAN,
     VGA_COLOR_LIGHT_MAGENTA,
 };
+
+/* *************************************************************************** */
+/* *                                FUNCTIONS                                * */
+/* *************************************************************************** */
+
+/* * =============================== STATIC ================================ * */
 
 /* Block until a key is pressed. */
 static void wait_key(void)
@@ -40,6 +52,8 @@ static void new_page(const char *title)
     printk("%s\n\n", title);
     tty_set_fg(VGA_COLOR_LIGHT_GREY);
 }
+
+/* * ============================== EXTERNAL =============================== * */
 
 void    kernel_main(void)
 {
