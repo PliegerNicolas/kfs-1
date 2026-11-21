@@ -33,7 +33,7 @@ ARTEFACT_NAME       := $(NAME)
 SOURCES_DIR_PATH    := sources
 SOURCES_FILE_NAMES  := arch/i386/runtime/boot.s \
 					   arch/i386/runtime/halt.s \
-					   kernel/kernel.c \
+					   main.c \
 					   kernel/printk.c \
 					   drivers/video/vga.c \
 					   drivers/input/keyboard.c \

@@ -19,7 +19,7 @@
     .include "arch/i386/asm.inc"
 
 # External symbols to reference
-    .extern kernel_main                                             # C entry point (sources/kernel/kernel.c).
+    .extern kernel_main                                             # C entry point (sources/main.c).
     .extern kernel_halt                                             # Final CPU state, never returns (sources/arch/i386/runtime/halt.s).
 
 # Constants
