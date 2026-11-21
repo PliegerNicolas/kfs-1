@@ -15,12 +15,8 @@
     .intel_syntax noprefix                                          # Use Intel syntax.
     .code32                                                         # Encode instructions for 32-bit protected mode.
 
-# Macros
-    .macro FUNCTION name                                            # Declare \name as a global function symbol with a size.
-        .global \name
-        .type \name, @function
-        .size \name, \name\().end - \name
-    .endm
+# Includes
+    .include "arch/i386/asm.inc"
 
 # External symbols to reference
     .extern kernel_main                                             # C entry point (sources/kernel/kernel.c).
@@ -49,12 +45,11 @@
     .section .text
 
     .balign 16                                                      # Align function entry on 16 bytes.
-FUNCTION kernel_init
 kernel_init:                                                        # void kernel_init(void) __attribute__((noreturn))
     mov esp, offset stack_top                                       # Point esp to the top of our stack (it grows downward).
     call kernel_main                                                # Hand control over to the C kernel.
     call kernel_halt                                                # If kernel_main ever returns, halt the CPU for good.
-kernel_init.end:
+    DECLARE_AS_FUNCTION kernel_init
 
 # Read-only data (constants, string literals).
     .section .rodata
