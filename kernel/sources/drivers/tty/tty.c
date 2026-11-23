@@ -1,12 +1,29 @@
-#include "tty/tty.h"
-#include "drivers/vga.h"
-#include "lib/string.h"
+/* *************************************************************************** */
+/* *                                 INCLUDES                                * */
+/* *************************************************************************** */
+
+/* Project headers */
+#include "drivers/tty.h"
+#include "drivers/video.h"
+#include "lib.h"
+
+/* Freestanding headers */
+
+/* *************************************************************************** */
+/* *                              PROJECT MACROS                             * */
+/* *************************************************************************** */
 
 #define TTY_DEFAULT_FG      VGA_COLOR_LIGHT_GREY
 #define TTY_DEFAULT_BG      VGA_COLOR_BLACK
 #define TTY_CURSOR_START    14
 #define TTY_CURSOR_END      15
 #define TTY_TAB_WIDTH       4
+
+/* *************************************************************************** */
+/* *                                  MODELS                                 * */
+/* *************************************************************************** */
+
+/* * ========================== STRUCTS & UNIONS =========================== * */
 
 /* Everything that belongs to one screen. */
 struct tty_screen {
@@ -16,13 +33,21 @@ struct tty_screen {
     uint8_t     color;
 };
 
+/* *************************************************************************** */
+/* *                             GLOBAL VARIABLES                            * */
+/* *************************************************************************** */
+
+/* * =============================== STATIC ================================ * */
+
 static struct tty_screen    g_screens[TTY_SCREEN_COUNT];
 static size_t               g_active;
 static struct tty_screen    *g_tty = &g_screens[0];  /* The active screen. */
 
-/* ************************************************************************** */
-/*                              Internal helpers                              */
-/* ************************************************************************** */
+/* *************************************************************************** */
+/* *                                FUNCTIONS                                * */
+/* *************************************************************************** */
+
+/* * =============================== STATIC ================================ * */
 
 static void tty_put_cell(size_t x, size_t y, uint16_t cell)
 {
@@ -53,7 +78,7 @@ static void tty_clear_line(size_t y)
 
 static void tty_scroll(void)
 {
-    kmemmove(g_tty->buffer[0], g_tty->buffer[1],
+    memmove(g_tty->buffer[0], g_tty->buffer[1],
         (VGA_HEIGHT - 1) * sizeof(g_tty->buffer[0]));
     tty_clear_line(VGA_HEIGHT - 1);
     tty_redraw();
@@ -87,9 +112,7 @@ static void tty_put_printable(char c)
         tty_newline();
 }
 
-/* ************************************************************************** */
-/*                               Initialisation                               */
-/* ************************************************************************** */
+/* * =============================== EXTERN ================================ * */
 
 void    tty_init(void)
 {
@@ -118,10 +141,6 @@ void    tty_clear(void)
     tty_update_cursor();
 }
 
-/* ************************************************************************** */
-/*                                  Screens                                   */
-/* ************************************************************************** */
-
 void    tty_switch_screen(size_t index)
 {
     if (index >= TTY_SCREEN_COUNT || index == g_active)
@@ -136,10 +155,6 @@ size_t  tty_get_screen(void)
 {
     return g_active;
 }
-
-/* ************************************************************************** */
-/*                                   Colors                                   */
-/* ************************************************************************** */
 
 void    tty_set_color(enum vga_color fg, enum vga_color bg)
 {
@@ -166,10 +181,6 @@ enum vga_color  tty_get_bg(void)
     return (enum vga_color)((g_tty->color >> 4) & 0x0F);
 }
 
-/* ************************************************************************** */
-/*                                   Output                                   */
-/* ************************************************************************** */
-
 void    tty_putchar(char c)
 {
     if (c == '\n')
@@ -193,5 +204,5 @@ void    tty_write(const char *data, size_t size)
 
 void    tty_writestring(const char *data)
 {
-    tty_write(data, kstrlen(data));
+    tty_write(data, strlen(data));
 }

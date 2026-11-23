@@ -1,5 +1,16 @@
-#include "drivers/vga.h"
-#include "arch/io.h"
+/* *************************************************************************** */
+/* *                                 INCLUDES                                * */
+/* *************************************************************************** */
+
+/* Project headers */
+#include "drivers/video.h"
+#include "arch/i386/io.h"
+
+/* Freestanding headers */
+
+/* *************************************************************************** */
+/* *                              PROJECT MACROS                             * */
+/* *************************************************************************** */
 
 #define VGA_MEMORY              0xB8000
 
@@ -13,11 +24,35 @@
 
 #define VGA_CURSOR_DISABLE_BIT  0x20
 
+/* *************************************************************************** */
+/* *                             GLOBAL VARIABLES                            * */
+/* *************************************************************************** */
+
+/* * =============================== STATIC ================================ * */
+
 static volatile uint16_t *const vga_buffer = (volatile uint16_t *)VGA_MEMORY;
 
-/* ************************************************************************** */
-/*                                   Cells                                    */
-/* ************************************************************************** */
+/* *************************************************************************** */
+/* *                                FUNCTIONS                                * */
+/* *************************************************************************** */
+
+/* * =============================== STATIC ================================ * */
+
+/* Write a value to a CRTC register. */
+static void vga_crtc_write(uint8_t reg, uint8_t value)
+{
+    outb(VGA_CRTC_INDEX, reg);
+    outb(VGA_CRTC_DATA, value);
+}
+
+/* Read a value from a CRTC register. */
+static uint8_t  vga_crtc_read(uint8_t reg)
+{
+    outb(VGA_CRTC_INDEX, reg);
+    return inb(VGA_CRTC_DATA);
+}
+
+/* * =============================== EXTERN ================================ * */
 
 /* Create a color value from foreground and background colors. */
 uint8_t     vga_entry_color(enum vga_color fg, enum vga_color bg)
@@ -41,24 +76,6 @@ void        vga_put_cell_at(size_t x, size_t y, uint16_t cell)
 void        vga_put_entry_at(size_t x, size_t y, char c, uint8_t color)
 {
     vga_put_cell_at(x, y, vga_entry(c, color));
-}
-
-/* ************************************************************************** */
-/*                              Hardware cursor                               */
-/* ************************************************************************** */
-
-/* Write a value to a CRTC register. */
-static void vga_crtc_write(uint8_t reg, uint8_t value)
-{
-    outb(VGA_CRTC_INDEX, reg);
-    outb(VGA_CRTC_DATA, value);
-}
-
-/* Read a value from a CRTC register. */
-static uint8_t  vga_crtc_read(uint8_t reg)
-{
-    outb(VGA_CRTC_INDEX, reg);
-    return inb(VGA_CRTC_DATA);
 }
 
 /* Enable the VGA cursor. */

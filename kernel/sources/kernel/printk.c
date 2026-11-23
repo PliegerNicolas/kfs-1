@@ -1,16 +1,30 @@
+/* *************************************************************************** */
+/* *                                 INCLUDES                                * */
+/* *************************************************************************** */
+
+/* Project headers */
+#include "kernel/printk.h"
+#include "lib.h"
+#include "drivers/tty.h"
+
+/* Freestanding headers */
 #include <stdbool.h>
 #include <stdint.h>
 
-#include "kernel/printk.h"
-#include "lib/string.h"
-#include "tty/tty.h"
+/* *************************************************************************** */
+/* *                             GLOBAL VARIABLES                            * */
+/* *************************************************************************** */
+
+/* * =============================== STATIC ================================ * */
 
 static const char   g_digits_lower[] = "0123456789abcdef";
 static const char   g_digits_upper[] = "0123456789ABCDEF";
 
-/* ************************************************************************** */
-/*                              Internal helpers                              */
-/* ************************************************************************** */
+/* *************************************************************************** */
+/* *                                FUNCTIONS                                * */
+/* *************************************************************************** */
+
+/* * =============================== STATIC ================================ * */
 
 /* Print a single character. */
 static int  print_char(char c)
@@ -26,7 +40,7 @@ static int  print_string(const char *str)
 
     if (str == NULL)
         str = "(null)";
-    len = kstrlen(str);
+    len = strlen(str);
     tty_write(str, len);
     return (int)len;
 }
@@ -72,9 +86,7 @@ static int  print_pointer(const void *ptr)
     return count + print_unsigned((unsigned int)(uintptr_t)ptr, 16, false, 8);
 }
 
-/* ************************************************************************** */
-/*                                 Public API                                 */
-/* ************************************************************************** */
+/* * =============================== EXTERN ================================ * */
 
 /* Print a formatted string to the console. */
 int vprintk(const char *fmt, va_list ap)

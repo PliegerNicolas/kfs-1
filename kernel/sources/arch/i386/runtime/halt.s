@@ -11,19 +11,18 @@
     .code32                                                 # Encode instructions for 32-bit protected mode.
 
 # Includes
-    .include "kfs.inc"
+    .include "arch/i386/asm.inc"
 
 # The program's actual executable code.
     .section .text
 
     .balign 16                                              # Align function entry on 16 bytes.
-FUNCTION kernel_halt
 kernel_halt:                                                # void kernel_halt(void) __attribute__ ((noreturn))
     cli                                                     # Disable maskable interrupts so nothing wakes the CPU.
 .Lloop:
     hlt                                                     # Halt the CPU until the next interrupt.
     jmp .Lloop                                              # Jumps to .Lloop if woken, so we never return.
-kernel_halt.end:
+    DECLARE_AS_FUNCTION kernel_halt
 
 # Read-only data (constants, string literals).
     .section .rodata

@@ -1,17 +1,20 @@
+/* *************************************************************************** */
+/* *                                 INCLUDES                                * */
+/* *************************************************************************** */
+
+/* Project headers */
 #include "kfs.h"
 #include "kernel/printk.h"
-#include "tty/tty.h"
-#include "drivers/keyboard.h"
+#include "drivers/tty.h"
+#include "drivers/input.h"
 
-/* A cross-compiler targeting no OS does not define __linux__. */
-#if defined(__linux__)
-#error "Wrong toolchain: use the i386-elf cross-compiler."
-#endif
+/* Freestanding headers */
 
-/* The kernel only supports 32-bit x86. */
-#if !defined(__i386__)
-#error "Wrong target: the kernel must be compiled for i386."
-#endif
+/* *************************************************************************** */
+/* *                             GLOBAL VARIABLES                            * */
+/* *************************************************************************** */
+
+/* * =============================== STATIC ================================ * */
 
 /* One text color per screen, to tell them apart. */
 static const enum vga_color g_screen_colors[TTY_SCREEN_COUNT] = {
@@ -20,6 +23,12 @@ static const enum vga_color g_screen_colors[TTY_SCREEN_COUNT] = {
     VGA_COLOR_LIGHT_CYAN,
     VGA_COLOR_LIGHT_MAGENTA,
 };
+
+/* *************************************************************************** */
+/* *                                FUNCTIONS                                * */
+/* *************************************************************************** */
+
+/* * =============================== STATIC ================================ * */
 
 /* Block until a key is pressed. */
 static void wait_key(void)
@@ -40,6 +49,8 @@ static void new_page(const char *title)
     printk("%s\n\n", title);
     tty_set_fg(VGA_COLOR_LIGHT_GREY);
 }
+
+/* * =============================== EXTERN ================================ * */
 
 void    kernel_main(void)
 {
