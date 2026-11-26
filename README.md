@@ -79,6 +79,10 @@ make clean  # removes intermediate build files, keeps the final artefacts
 make fclean # removes the kernel binary and the ISO too
 make re     # fclean, then a full rebuild
 make purge  # fclean, and also deletes the Docker images (next build starts from scratch)
+
+# When running docker in rootless mode consider adding these environment variables:
+# COMPILATION_TOOLCHAIN_USER=0:0
+# ISO_TOOLCHAIN_USER=0:0
 ```
 
 ## Running it
